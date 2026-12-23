@@ -1,0 +1,9 @@
+kit/.kyoudou/tmp/
+kit/.kyoudou/board/data.js
+.DS_Store
+Thumbs.db
+# Web 版: 鍵の入った設定ファイルと、道具が作るフォルダ
+web/.dev.vars
+web/.env
+web/.wrangler/
+web/node_modules/

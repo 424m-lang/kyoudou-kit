@@ -1,0 +1,24 @@
+# 共同作業ボード Web 版を Cloudflare Workers で公開するための設定
+# 使い方は docs/guide-web.md を見てください。
+# ボードの URL は「https://<name>.<Cloudflare のアカウントのサブドメイン>.workers.dev」になる
+name = "board"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+# ボードの画面（kit/.kyoudou/board/index.html）を、文字列として読み込む
+[[rules]]
+type = "Text"
+globs = ["**/*.html", "**/.kyoudou/version"]
+fallthrough = true
+
+[vars]
+# 次の 2 つは、ボードを公開する人ごとに違うので、ここには書かない（空のままにする）。
+# 鍵と同じ設定ファイルに書いておき、「node scripts/deploy.mjs」が公開のときに送る。
+#   PUBLIC_URL: 公開する URL（例: https://board.あなたのサブドメイン.workers.dev）。
+#               GitHub App に登録した「Callback URL」の https://…/auth/callback と、前半をそろえる。
+#   GITHUB_APP_SLUG: GitHub App の slug（https://github.com/apps/<slug> の <slug>）。「アプリを入れる」リンクに使う。
+PUBLIC_URL = ""
+GITHUB_APP_SLUG = ""
+
+# 次の 3 つは秘密の値なので、ここには書かず「npx wrangler@4 secret put 名前」で入れる:
+#   GITHUB_APP_CLIENT_ID / GITHUB_APP_CLIENT_SECRET / SESSION_SECRET

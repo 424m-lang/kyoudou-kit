@@ -1,0 +1,6 @@
+# 改行コードをそろえる（Windows で取り出しても bash のスクリプトが壊れないように）
+* text=auto
+*.sh text eol=lf
+*.jq text eol=lf
+kit/** text eol=lf
+*.cmd text eol=crlf

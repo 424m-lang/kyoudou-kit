@@ -1,0 +1,16 @@
+{
+  "name": "kyoudou-board",
+  "version": "0.2.0",
+  "private": true,
+  "description": "共同作業キットの「共同作業ボード」Web 版（GitHub でログイン）",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "setup-app": "node scripts/create-github-app.mjs",
+    "test": "node --test",
+    "deploy": "node scripts/deploy.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
