@@ -567,7 +567,7 @@ KYEOF
   [ -n "$src" ] || src="424m-lang/kyoudou-kit"
   say "🆕 共同作業キットの新しい版 $v${d:+（$d）}が出ています（このリポジトリは $have）。更新をおすすめします${note:+: $note}"
   say "   変更のお知らせ: https://github.com/$src/blob/main/CHANGES.md"
-  say "   更新するときは、AI に「共同作業キットを最新版に更新して」と頼みます（キットの変更は、ラベル「共同作業キット」のプルリクエストになります。メンバーは何もしなくてかまいません）。"
+  say "   更新するときは、AI に「共同作業キットを最新版に更新してください」と頼みます（キットの変更は、ラベル「共同作業キット」のプルリクエストになります。メンバーは何もしなくてかまいません）。"
 }
 
 # 共同作業ボード（手元版）に渡す形。なければ null
@@ -858,7 +858,7 @@ cmd_card_workers() {
   done
   n="${n#\#}"
   [ -n "$n" ] || n="$(ky_card)"
-  [[ "$n" =~ ^[0-9]+$ ]] || die "作業カードの番号を指定してください（例: card workers 12 --add yamada-k）。"
+  [[ "$n" =~ ^[0-9]+$ ]] || die "作業カードの番号を指定してください（例: card workers 12 --add 424m-lang）。"
   need_gh; load_me
   for a in $(printf '%s' "$add" | tr ', ' '\n\n'); do
     a="${a#@}"; [ "$a" = "me" ] && a="$ME"
@@ -1582,7 +1582,7 @@ cmd_member() {
   case "$sub" in
     add)
       who="${1:-}"; who="${who#@}"
-      [[ "$who" =~ ^[A-Za-z0-9-]+$ ]] || die "GitHub のユーザー名を指定してください（例: member add yamada-k）。"
+      [[ "$who" =~ ^[A-Za-z0-9-]+$ ]] || die "GitHub のユーザー名を指定してください（例: member add 424m-lang）。"
       require_leader 0
       gh api -X PUT "repos/$REPO/collaborators/$who" -f permission=push >/dev/null \
         || die "招待できませんでした。ユーザー名が正しいか確認してください。"
@@ -1591,7 +1591,7 @@ cmd_member() {
     leader)
       local want cur main sha b out url
       want="$(printf '%s' "${1:-}" | tr -d ' @')"
-      [ -n "$want" ] || die "新しいリーダーの GitHub ユーザー名を指定してください（例: member leader yamada-k。複数ならカンマ区切り）。"
+      [ -n "$want" ] || die "新しいリーダーの GitHub ユーザー名を指定してください（例: member leader 424m-lang。複数ならカンマ区切り）。"
       load_me
       main="$(ky_main)"
       # いまのリーダーは、GitHub の main の設定から読む（このパソコンの設定は、古いことがある）
@@ -2412,7 +2412,7 @@ cmd_env_handout() {
   say "   $(disp_path "$out")"
   [ -n "$miss" ] && say "   このパソコンにも値がない項目:$miss"
   say "   リーダーがこのファイルを開いて、中身をメンバーに個別に送ります（個別のトーク・DM など。グループ・GitHub・作業カードには書かない）。"
-  say "   送り終えたら、このファイルを消してください（AI に「渡す設定のファイルを消して」と頼めます）。"
+  say "   送り終えたら、このファイルを消してください（AI に「渡す設定のファイルを消してください」と頼めます）。"
 }
 
 cmd_env() {

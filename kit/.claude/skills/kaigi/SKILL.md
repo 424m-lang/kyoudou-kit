@@ -14,7 +14,7 @@ description: 会議メモ（決まったこと・次までにやること）を�
    - 「次までにやること」には、担当（GitHub のユーザー名）と期限（`2026-12-20` の形）を書きます。決まっていなければ省きます。
 2. 下書きをユーザーに見せて、了承を得てから記録します。
    ```bash
-   bash .kyoudou/bin/kyoudou meeting new --title "12/16 の定例" --date 2026-12-16 --attendees "yamada-k, sato-m" --file - <<'EOF'
+   bash .kyoudou/bin/kyoudou meeting new --title "12/16 の定例" --date 2026-12-16 --attendees "424m-lang, sato-m" --file - <<'EOF'
    ### 議題
    ログイン画面の作り方、発表の分担
 
@@ -27,7 +27,7 @@ description: 会議メモ（決まったこと・次までにやること）を�
    - 発表のスライドは sato-m さんがまとめる
 
    ### 次までにやること
-   - [ ] ログイン画面の案を 2 つ作る（担当: yamada-k、期限: 2026-12-20）
+   - [ ] ログイン画面の案を 2 つ作る（担当: 424m-lang、期限: 2026-12-20）
    - [ ] 発表の構成案を作る（担当: sato-m、期限: 2026-12-23）
    EOF
    ```

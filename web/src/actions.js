@@ -322,7 +322,7 @@ export async function merge(client, { owner, name, number, mainBranch = 'main' }
     if (i < tries - 1) await sleep(2000);
   }
   if (pr.mergeable === 'CONFLICTING') {
-    throw new ActionError(409, `プルリクエスト #${pr.number} は、${mainBranch} とコンフリクトがあります。担当者に「最新を受け取って（sync）、コンフリクトを解消して」と伝えてください。`);
+    throw new ActionError(409, `プルリクエスト #${pr.number} は、${mainBranch} とコンフリクトがあります。担当者に「最新を受け取って（sync）、コンフリクトを解消してください」と伝えてください。`);
   }
   try {
     await client.rest('PUT', `${repoPath(owner, name)}/pulls/${pr.number}/merge`, {
@@ -392,7 +392,7 @@ export async function mergeKit(client, { owner, name, number, mainBranch = 'main
     throw e;
   }
   return {
-    message: `🎉 共同作業キットのプルリクエスト #${n} を ${mainBranch} にマージしました。メンバーのパソコンには、次に最新を受け取ったとき（sync）に入ります。`,
+    message: `🎉 共同作業キットのプルリクエスト #${n} を ${mainBranch} にマージしました。メンバーのパソコンには、次に main の最新の変更を受け取ったとき（新しい作業を始めるときなど）に入ります。`,
     pr: n,
   };
 }
@@ -762,7 +762,7 @@ export async function setLeaders(client, { owner, name, mainBranch, current, lea
   } catch (e) {
     if (!(e instanceof GitHubError)) throw e;
     if (e.status === 403 && /not accessible by integration/i.test(e.message)) {
-      throw new ActionError(403, '共同作業ボードの GitHub App に、ファイルの書き込み（Contents）の権限がありません。AI に「リーダーを〇〇に変えて」と頼んでください。');
+      throw new ActionError(403, '共同作業ボードの GitHub App に、ファイルの書き込み（Contents）の権限がありません。AI に「リーダーを〇〇に変えてください」と頼んでください。');
     }
     if (![403, 409, 422].includes(e.status)) throw e;
   }
@@ -786,7 +786,7 @@ export async function inviteMember(client, { owner, name, who }) {
     res = await client.rest('PUT', `${repoPath(owner, name)}/collaborators/${encodeURIComponent(login)}`, {});
   } catch (e) {
     if (e instanceof GitHubError && e.status === 403 && /not accessible by integration/i.test(e.message)) {
-      throw new ActionError(403, '共同作業ボードの GitHub App に、メンバーを招待する権限（Administration）がまだありません。いまは AI に「@' + login + ' をメンバーに追加して」と頼んで招待してください。');
+      throw new ActionError(403, '共同作業ボードの GitHub App に、メンバーを招待する権限（Administration）がまだありません。いまは AI に「@' + login + ' をメンバーに追加してください」と頼んで招待してください。');
     }
     if (e instanceof GitHubError && e.status === 404) throw new ActionError(404, `GitHub のユーザー「${login}」が見つかりません。名前を確かめてください。`);
     if (e instanceof GitHubError && e.status === 403) throw new ActionError(403, 'メンバーを招待できるのは、リポジトリの持ち主か管理者です。');

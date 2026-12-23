@@ -152,12 +152,12 @@ elif grep -q 'kyoudou' .claude/settings.json; then
   else
     cp "$KIT/.claude/settings.json" .claude/settings.kyoudou.json
     SETTINGS_NOTE=".claude/settings.json に、手で足した設定があるため、新しい版のキットの設定は .claude/settings.kyoudou.json に置きました。
-  AI に「.claude/settings.kyoudou.json の permissions と hooks を .claude/settings.json に統合して、settings.kyoudou.json を消して」と頼んでください。"
+  AI に「.claude/settings.kyoudou.json の permissions と hooks を .claude/settings.json に統合して、settings.kyoudou.json を消してください」と頼んでください。"
   fi
 else
   cp "$KIT/.claude/settings.json" .claude/settings.kyoudou.json
   SETTINGS_NOTE="既存の .claude/settings.json があるため、キットの設定は .claude/settings.kyoudou.json に置きました。
-  AI に「.claude/settings.kyoudou.json の permissions と hooks を .claude/settings.json に統合して、settings.kyoudou.json を消して」と頼んでください。"
+  AI に「.claude/settings.kyoudou.json の permissions と hooks を .claude/settings.json に統合して、settings.kyoudou.json を消してください」と頼んでください。"
 fi
 
 # 4. AI 向けのルール

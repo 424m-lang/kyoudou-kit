@@ -94,7 +94,7 @@ bash .kyoudou/bin/kyoudou setup
 相手の GitHub ユーザー名をリーダーに確かめ、了承を得てから実行します（相手に招待が届きます）。
 
 ```bash
-bash .kyoudou/bin/kyoudou member add yamada-k
+bash .kyoudou/bin/kyoudou member add 424m-lang
 bash .kyoudou/bin/kyoudou member list
 ```
 
@@ -103,8 +103,8 @@ bash .kyoudou/bin/kyoudou member list
 「リーダーを〇〇さんに変えて」（交代）なら新しいリーダーだけを、「〇〇さんもリーダーにして」なら、いまのリーダーと合わせてカンマ区切りで渡します。変える前に、いま → これから を見せて了承を得てください。
 
 ```bash
-bash .kyoudou/bin/kyoudou member leader yamada-k            # 交代
-bash .kyoudou/bin/kyoudou member leader 今のリーダー,yamada-k  # 2 人にする
+bash .kyoudou/bin/kyoudou member leader 424m-lang            # 交代
+bash .kyoudou/bin/kyoudou member leader 今のリーダー,424m-lang  # 2 人にする
 ```
 
 - 変えられるのは、いまのリーダーか、リポジトリの管理者だけです。リーダーにできるのは、リポジトリに書き込めるメンバーだけです。

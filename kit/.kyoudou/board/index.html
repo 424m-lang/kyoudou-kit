@@ -607,6 +607,9 @@ button.mechip:hover{background:rgb(255 255 255/.13)}
 .mock .tabrow{align-items:center}
 .mock .tabrow .tabs{flex:none}
 .mock .mitem{position:relative}
+/* 見本の番号が、帯の中で横に伸びたり、一覧の枠で切れたりしないようにする */
+.mock .ovbar .mk{flex:none}
+.mock .mlist2{max-height:none;overflow:visible}
 .mock .ih{padding:14px 16px 0 20px}
 .mock .ib{padding:10px 20px 22px}
 .kbm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
@@ -1702,7 +1705,7 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
       html += '<div class="panel myacts"><div class="phd"><h2>' + ic('flag') + 'あなたが担当のやること <span class="hint">' + MY.acts.length + ' 件</span></h2></div><ul class="mlst">' + MY.acts.map(function (x) {
         return '<li><span class="at">' + esc(x.a.text) + '<small><button class="lnk" type="button" data-meet="' + esc(x.m.id) + '">' + esc(x.m.title) + '</button></small></span>' + dueH(x.a.due) +
           (canProposeIn(x.m.R) ? '<button class="btn sm" type="button" data-web="meet-card" data-m="' + esc(x.m.id) + '" data-i="' + x.i + '">' + ic('card') + 'カードにする</button>'
-            : aiCopyBtn(askIn(x.m.R, '会議 #' + x.m.n + ' のやること ' + (x.i + 1) + ' を作業カードにして'), 'sec sm', '会議のやることを作業カードにする')) + '</li>';
+            : aiCopyBtn(askIn(x.m.R, '会議 #' + x.m.n + ' のやること ' + (x.i + 1) + ' を作業カードにしてください'), 'sec sm', '会議のやることを作業カードにする')) + '</li>';
       }).join('') + '</ul></div>';
     }
     if (list.length) html += '<div class="panel"><ul class="mlist2 hm">' + list.map(function (m) { return mitem(m, true); }).join('') + '</ul></div>';
@@ -1758,7 +1761,7 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
       if (!rows.length) {
         var props = readyRepos().filter(canProposeIn);
         return emptyMission('hammer', 'いま進めている作業カードはありません。' + (props.length > 1 ? 'リポジトリを選んで、その画面の「作業カードを出す」から出せます。' : ''),
-          props.length === 1 ? '<button class="btn sm" type="button" data-web="new-card" data-dev="' + esc(props[0].key) + '">' + ic('plus') + '作業カードを出す</button>' : W ? '' : aiCopyBtn('〇〇を作りたい', 'sec sm', '新しい作業を始める。〇〇は書きかえる'));
+          props.length === 1 ? '<button class="btn sm" type="button" data-web="new-card" data-dev="' + esc(props[0].key) + '">' + ic('plus') + '作業カードを出す</button>' : W ? '' : aiCopyBtn('〇〇を作りたいです', 'sec sm', '新しい作業を始める。〇〇は書きかえる'));
       }
     } else if (S.htab === 'notice') {
       rows = MY.notices.map(function (x) {
@@ -1771,8 +1774,8 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
     } else if (S.htab === 'warn') {
       rows = MY.warns.map(function (x) {
         if (x.kind === 'conflict') {
-          return row('stop', 'var(--c-red)', 'コンフリクト: ' + x.c.title, cardMeta(x.c), 'プルリクエストが main とコンフリクトしています。AI に「最新を受け取って、コンフリクトを解消して」と頼んでください。',
-            aiCopyBtn(askIn(x.c.R, '#' + x.c.n + ' の最新を受け取って、コンフリクトを解消して'), 'sec sm', 'コンフリクトを解消する'));
+          return row('stop', 'var(--c-red)', 'コンフリクト: ' + x.c.title, cardMeta(x.c), 'プルリクエストが main とコンフリクトしています。AI に「最新を受け取って、コンフリクトを解消してください」と頼んでください。',
+            aiCopyBtn(askIn(x.c.R, '#' + x.c.n + ' の最新を受け取って、コンフリクトを解消してください'), 'sec sm', 'コンフリクトを解消する'));
         }
         var o = x.p.a === x.c ? x.p.b : x.p.a;
         return row('warn', 'var(--c-warn)', '作業の重なり: #' + x.c.n + ' と #' + o.n, devChipIf(x.c.R) + '<span>相手 ' + esc(pn(o.owner)) + '</span>', pairPlain(x.p),
@@ -1966,7 +1969,7 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
   function openStart(devKey) {
     var R = repoOf(devKey) || curDev(); if (!R || R.error) return;
     var name = R.key.split('/')[1] || R.key;
-    var clone = R.url + ' のリポジトリを、いま開いているフォルダの中にコピー（クローン）して';
+    var clone = R.url + ' のリポジトリを、いま開いているフォルダの中にコピー（クローン）してください';
     var login = 'gh auth login -s notifications';
     showOverlay('<div class="modal"><div class="mbox cmp wide" role="dialog" aria-modal="true" aria-labelledby="st-h">' +
       '<div style="display:flex;align-items:center;gap:10px">' + bub('pc', 'var(--p2)') + '<h2 id="st-h" style="margin-right:auto">パソコンで作業を始める</h2><button type="button" class="ibtn" data-close="1" aria-label="閉じる">' + ic('x') + '</button></div>' +
@@ -1980,9 +1983,9 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
         'を押し、コピーした文を AI との会話に貼り付けて送ります。dev の中に「' + esc(name) + '」フォルダができます。</p>' +
         '<div class="s1row">' + stepRow(['フォルダをつくる', 'フォルダを開く', 'フォルダを信頼する', 'AI に依頼する']) +
         FIG_BTN + '</div></div></li>' +
-      '<li><div><h3>コピーしたフォルダを開いて、点検する</h3><p>AI ツールで「' + esc(name) + '」フォルダを開き、フォルダを信頼してから（やり方は ' + cnum(2) + ' と同じ）、' + aiCopyBtn('準備できているか点検して', 'sec inl', '準備ができているかの点検') +
+      '<li><div><h3>コピーしたフォルダを開いて、点検する</h3><p>AI ツールで「' + esc(name) + '」フォルダを開き、フォルダを信頼してから（やり方は ' + cnum(2) + ' と同じ）、' + aiCopyBtn('準備できているか点検してください', 'sec inl', '準備ができているかの点検') +
         'を押し、コピーした文を AI との会話に貼り付けて送ります。まだ済んでいない準備があれば、AI が手順を案内します。作業は、このフォルダで進めます。</p></div></li>' +
-      '<li><div><h3>作業を始める</h3><p>自分の作業カードを開き、「AI に頼む文をコピー」でコピーした文（例：「#12 の作業を始めて」）を AI との会話に貼り付けて送ります。新しく作りたいものがあるときは、「〇〇を作りたい」と頼みます（AI が作業カードを作ります）。</p>' +
+      '<li><div><h3>作業を始める</h3><p>自分の作業カードを開き、「AI に頼む文をコピー」でコピーした文（例：「#12 の作業を始めてください」）を AI との会話に貼り付けて送ります。新しく作りたいものがあるときは、「〇〇を作りたいです」と頼みます（AI が作業カードを作ります）。</p>' +
         '<p>1 つの会話では、1 枚の作業カードだけを進めます。別のカードを始めるときは、AI ツールで新しい会話（Claude Code では「新しいセッション」）を始めます。</p></div></li>' +
       '</ol>' + figView({ parent: EX_USER, name: 'dev', home: true, title: 'AI に依頼する', text: clone, cap: '「AI に頼む文をコピー」でコピーした文を AI との会話に貼り付けて送ります。dev フォルダでは、リポジトリのコピーだけを行います。コピーが終わったら、' + cnum(3) + ' の手順で、そのフォルダを開いて作業します。' }, devNote(true), '手元にコピーする') +
       '<div class="fa mfoot"><p class="hint" style="margin:0;flex:1 1 260px">くわしくは、<a href="' + esc(KIT_URL) + '/blob/main/docs/guide-member.md#1-参加の準備" target="_blank" rel="noopener">メンバー向けの手引き</a>の「参加の準備」にあります。</p>' +
@@ -2025,15 +2028,15 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
   function openKitUpdate(devKey) {
     var R = repoOf(devKey); if (!R || !R.kitUpdate) return;
     var u = R.kitUpdate;
-    showOverlay('<div class="modal"><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="ku-h">' +
+    showOverlay('<div class="modal"><div class="mbox wide" role="dialog" aria-modal="true" aria-labelledby="ku-h">' +
       '<div style="display:flex;align-items:center;gap:10px">' + bub('kit', 'var(--p2)') + '<h2 id="ku-h" style="margin-right:auto">共同作業キットの新しい版</h2><button type="button" class="ibtn" data-close="1" aria-label="閉じる">' + ic('x') + '</button></div>' +
-      '<p class="hint" style="margin:0">「' + esc(R.project) + '」に入っているキットは ' + esc(u.have || '前の版') + ' です。新しい版 ' + esc(u.version) + (u.date ? '（' + esc(u.date) + '）' : '') + ' が出ていて、更新をおすすめします。</p>' +
+      '<p class="hint" style="margin:0">「' + esc(R.project) + '」に入っているキットは ' + esc(u.have || '前の版') + ' です。新しい版 ' + esc(u.version) + (u.date ? '（' + esc(u.date) + '）' : '') + ' が出ています。</p>' +
       '<div class="kpbox"><b>更新をおすすめする理由</b><p style="margin:6px 0 0">' + esc(u.note || '大事な直しが入っています。') + '</p><div class="mm"><a href="' + esc(u.changes) + '" target="_blank" rel="noopener">変更のお知らせを見る' + ic('ext') + '</a></div></div>' +
       '<ol class="steps3 cmp">' +
-      '<li><div><h3>更新する</h3><p>リーダーのパソコンで、このリポジトリのフォルダを AI ツールで開いてから、' + aiCopyBtn(askIn(R, '共同作業キットを最新版に更新して'), 'sec inl', 'キットを最新版に更新する') +
+      '<li><div><h3>更新する</h3><p>リーダーのパソコンで、このリポジトリのフォルダを AI ツールで開いてから、' + aiCopyBtn(askIn(R, '共同作業キットを最新版に更新してください'), 'sec inl', 'キットを最新版に更新する') +
         'を押し、コピーした文を AI との会話に貼り付けて送ります。AI がキットを最新版に更新し、キットの変更をラベル「共同作業キット」のプルリクエストにします。</p></div></li>' +
       '<li><div><h3>確かめて、マージする</h3><p>プルリクエストは、ホームの「判断待ち」と、リポジトリの画面に出ます。「確かめる」から ' + esc(R.main) + ' にマージします。</p></div></li>' +
-      '<li><div><h3>メンバーは、何もしなくてかまいません</h3><p>次に最新を受け取ったときに、メンバーのパソコンにも新しいキットが入ります。共同作業ボードの Web 版は、更新しなくても、いつも最新の版で動きます。</p></div></li>' +
+      '<li><div><h3>メンバーは、何もしなくてかまいません</h3><p>新しい作業カードの作業を始めるときや、AI に「最新にしてください」と頼んだときに、main の最新の変更と一緒に、メンバーのパソコンにも新しいキットが入ります。共同作業ボードの Web 版は、更新しなくても常に最新の版で動きます。</p></div></li>' +
       '</ol>' +
       '<div class="fa end"><button class="btn ghost" type="button" data-close="1">閉じる</button></div></div></div>');
   }
@@ -2047,12 +2050,12 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
       '<div class="fa end"><button class="btn ghost" type="button" data-close="1">閉じる</button></div>';
     else if (W && lead) foot = '<div class="act-msg" id="kp-msg" role="status"></div><div class="fa end"><button class="btn ghost" type="button" data-close="1">閉じる</button>' +
       '<button class="btn" type="button" data-web="merge-kit" data-dev="' + esc(R.key) + '" data-pr="' + n + '">' + ic('merge') + esc(R.main) + ' にマージする</button></div>';
-    else if (lead) foot = '<p class="hint" style="margin:0">次の依頼文を AI との会話に貼り付けて送ると、AI が変更内容を説明し、マージしてよいかを尋ねます。</p><div class="fa">' + aiCopyBtn('共同作業キットのプルリクエスト #' + n + ' を確かめて、マージして', 'sec sm', 'キットのプルリクエストを確かめて、マージする') + '</div>' +
+    else if (lead) foot = '<p class="hint" style="margin:0">次の依頼文を AI との会話に貼り付けて送ると、AI が変更内容を説明し、マージしてよいかを尋ねます。</p><div class="fa">' + aiCopyBtn('共同作業キットのプルリクエスト #' + n + ' を確かめて、マージしてください', 'sec sm', 'キットのプルリクエストを確かめて、マージする') + '</div>' +
       '<div class="fa end"><button class="btn ghost" type="button" data-close="1">閉じる</button></div>';
     else foot = '<p class="hint" style="margin:0">リーダーが確かめて、マージします。</p><div class="fa end"><button class="btn ghost" type="button" data-close="1">閉じる</button></div>';
     showOverlay('<div class="modal"><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="kp-h">' +
       '<div style="display:flex;align-items:center;gap:10px">' + bub('kit', 'var(--p2)') + '<h2 id="kp-h" style="margin-right:auto">共同作業キットのプルリクエスト</h2><button type="button" class="ibtn" data-close="1" aria-label="閉じる">' + ic('x') + '</button></div>' +
-      '<p class="hint" style="margin:0">キットの更新や設定の変更です。作業カードではないので、採用の判断はいらず、リーダーが確かめてマージします。マージすると、メンバーのパソコンには、次に最新を受け取ったとき（sync）に入ります。</p>' +
+      '<p class="hint" style="margin:0">キットの更新や設定の変更です。作業カードではないので、採用の判断はいらず、リーダーが確かめてマージします。マージすると、メンバーのパソコンには、次に main の最新の変更を受け取ったとき（新しい作業を始めるときなど）に入ります。</p>' +
       '<div class="kpbox"><b>' + esc(p.title) + '</b><div class="mm"><span class="key">#' + n + '</span><span>' + esc(pn(loginOf(p.author))) + '</span><span>' + esc(ago(p.createdAt)) + '</span>' +
         '<a href="' + esc(url) + '" target="_blank" rel="noopener">GitHub で変更を見る' + ic('ext') + '</a></div>' +
         (files.length ? '<ul class="kpf">' + files.slice(0, 40).map(function (f) { return '<li><code>' + esc(f) + '</code></li>'; }).join('') + (files.length > 40 ? '<li>ほか ' + (files.length - 40) + ' 件</li>' : '') + '</ul>' : '') + '</div>' +
@@ -2238,7 +2241,7 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
     if (!m) {
       return '<div class="panel"><div class="empty" style="padding:56px 20px;display:flex;flex-direction:column;align-items:center;gap:12px">' + bub('meet', 'var(--c-meet)', 'lg') +
         '<b style="font-size:16px;color:var(--ink)">会議で決まったことを記録しよう</b><span>決まったことと、次までにやることを記録すると、やることを作業カードにできます。</span>' +
-        (newMeetBtn(R, '') || aiCopyBtn('今日の会議メモを記録して', 'sec', '今日の会議メモを記録する')) + '</div></div>';
+        (newMeetBtn(R, '') || aiCopyBtn('今日の会議メモを記録してください', 'sec', '今日の会議メモを記録する')) + '</div></div>';
     }
     var html = '<div class="panel"><div class="phd"><h2 style="font-size:18px">' + esc(m.title) + '</h2>' +
       '<button class="btn sec sm" type="button" data-act="meet-copy" data-m="' + esc(m.id) + '">' + ic('copy') + '議事録としてコピー</button>' +
@@ -2533,11 +2536,11 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
   // 字数・段落の数・一人称などの好みは入れない（各自が「書き方の希望」か、月次報告用のフォルダの「書き方メモ.md」に書く）
   function rpRules(pref) {
     return [
-      '記録とメモにない事実（成果・数字・人の名前・感想）は作らない。分からないところや、本人が書き足すところは［　］で残す。',
-      '本人が書いた文や直した文は、言葉を変えずに残し、足りないところだけを補う。',
-      '読む人に通じない開発の言葉（作業カードの番号・ブランチ名・ファイル名など）は、何をしたかが分かる言葉に言いかえる。',
-      '文体は「' + tnd(pref.tone, 'だ・である', 'です・ます') + '」にそろえる。',
-      '3 つの欄は「■ 欄 1：活動時間外に行った活動」のような行で分けて出し、ほかの前置きや締めの言葉は付けない（フォームには、欄ごとの本文だけを貼る）。'
+      '記録とメモにない事実（成果・数字・人の名前・感想）は作らないでください。分からないところや、本人が書き足すところは［　］で残してください。',
+      '本人が書いた文や直した文は、言葉を変えずに残し、足りないところだけを補ってください。',
+      '読む人に通じない開発の言葉（作業カードの番号・ブランチ名・ファイル名など）は、何をしたかが分かる言葉に言いかえてください。',
+      '文体は「' + tnd(pref.tone, 'だ・である', 'です・ます') + '」にそろえてください。',
+      '3 つの欄は「■ 欄 1：活動時間外に行った活動」のような行で分けて出し、ほかの前置きや締めの言葉は付けないでください（フォームには、欄ごとの本文だけを貼ります）。'
     ];
   }
   // AI に渡す依頼文（3 つの欄をまとめて頼む）。それだけで使えるように、選んだものの記録と振り分けを全部入れる。
@@ -2562,25 +2565,25 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
     function memo(k) { return doc[k].trim().replace(/\s*\n\s*/g, ' ／ ') || '（なし）'; }
     L.push('大学の PBL（プロジェクト型学習）の「月次個人活動報告」フォームの、次の 3 つの欄の文章を書いてください。', '',
       '欄 1：活動時間外に行った活動',
-      '欄の説明：週次報告の対象となる活動時間（下の「PBL の活動時間」）以外に、このプロジェクトのために行った活動について、いつ、どのくらいの時間、何をしたかを書く。該当する活動がない月は「なし」と書く。',
+      '欄の説明：週次報告の対象となる活動時間（下の「PBL の活動時間」）以外に、このプロジェクトのために行った活動について、いつ、どのくらいの時間、何をしたかを書きます。該当する活動がない月は「なし」と書きます。',
       '形：活動ごとに、1 行目に「12月3日 19:00〜20:30」のような日付と時刻、次の行から何をしたか。活動と活動のあいだは空行 1 つ。', '',
       '欄 2：今月、自分が行った活動の報告',
-      '欄の説明：活動時間内・時間外を含め、今月このプロジェクトで行った活動について、全体を振り返って報告する。', '',
+      '欄の説明：活動時間内・時間外を含め、今月このプロジェクトで行った活動について、全体を振り返って報告します。', '',
       '欄 3：今月の活動についての振り返り',
-      '欄の説明：今月の自分の活動について、うまくできたこと、改善したいこと、来月に生かしたいことを振り返って書く。', '',
+      '欄の説明：今月の自分の活動について、うまくできたこと、改善したいこと、来月に生かしたいことを振り返って書きます。', '',
       '決まり：',
-      '- 欄 1 は、下の記録のうち【時間外】と【両方】のものから書く。記録の時刻は、GitHub に記録が書き込まれた時刻（作業を終えたあとのことが多い）で、作業した時間そのものではない。',
-      '- 作業した時間は、本人が作業していた時間だけにする。本人が手を動かしたり、AI に指示を出して結果を確かめたりしていた時間は入れる。AI だけが動いていて、本人が別のことをしていた時間は入れない。',
-      '- 始めた・終えた時刻は、本人が AI に話しかけた時刻・コミットやプルリクエストの時刻・記録の時刻などの手がかりから見積もる。手がかりのあいだが長く空いていて、本人が作業していたか分からないところは、そこで区切って本人に確かめる。分からないまま書くところは［時刻］のように残す。',
-      '- 【両方】の記録は、PBL の活動時間とその外にまたがっている。どこまでが時間外か分からなければ、本人に聞く。',
-      '- 欄 2 は、下のすべての記録から、自分が何を担当し、何をしたかが分かるように書く。うまくできたこと・改善したいこと・来月に生かしたいことは欄 3 に書くので、欄 2 には書かない。',
-      '- 欄 3 は、本人のメモの考えを中心にし、記録の事実で具体的に補う。メモにない気持ちや反省は作らない。メモが（なし）の項目は、記録から言える範囲で控えめに書く。');
+      '- 欄 1 は、下の記録のうち【時間外】と【両方】のものから書いてください。記録の時刻は、GitHub に記録が書き込まれた時刻（作業を終えたあとのことが多い）で、作業した時間そのものではありません。',
+      '- 作業した時間は、本人が作業していた時間だけにしてください。本人が手を動かしたり、AI に指示を出して結果を確かめたりしていた時間は入れます。AI だけが動いていて、本人が別のことをしていた時間は入れません。',
+      '- 始めた・終えた時刻は、本人が AI に話しかけた時刻・コミットやプルリクエストの時刻・記録の時刻などの手がかりから見積もってください。手がかりのあいだが長く空いていて、本人が作業していたか分からないところは、そこで区切って本人に確かめてください。分からないまま書くところは［時刻］のように残してください。',
+      '- 【両方】の記録は、PBL の活動時間とその外にまたがっています。どこまでが時間外か分からなければ、本人に聞いてください。',
+      '- 欄 2 は、下のすべての記録から、自分が何を担当し、何をしたかが分かるように書いてください。うまくできたこと・改善したいこと・来月に生かしたいことは欄 3 に書くので、欄 2 には書かないでください。',
+      '- 欄 3 は、本人のメモの考えを中心にし、記録の事実で具体的に補ってください。メモにない気持ちや反省は作らないでください。メモが（なし）の項目は、記録から言える範囲で控えめに書いてください。');
     rpRules(pref).forEach(function (r) { L.push('- ' + r); });
     L.push('', 'ファイルを読み書きできる AI ツールで、月次報告用のフォルダで頼まれたとき：',
-      '- このフォルダに「' + mon + '」のフォルダを作り（あれば、それを使い）、3 つの欄を「報告.md」に保存する。本人が直したら、そのファイルを直す。',
-      '- このフォルダに「書き方メモ.md」があれば、そこに書かれた決まり（書き方・作業時間の数え方など）にも従う。',
-      '- GitHub CLI（gh）が使えれば、下の記録のアドレスから、本人の作業記録やプルリクエストの中身をくわしく読んでよい（本人が関わったところだけを使う）。',
-      '- 作業した時刻を見積もるために、このパソコンの中の AI との会話の記録（Claude Code や Codex の会話の記録など）を読んでよいか、先に本人に聞く。見積もった時刻は、手がかり（いつの、どの会話や記録か）を添えて本人に見せ、確かめてから欄 1 に使う。',
+      '- このフォルダに「' + mon + '」のフォルダを作り（あれば、それを使い）、3 つの欄を「報告.md」に保存してください。本人が直したら、そのファイルを直してください。',
+      '- このフォルダに「書き方メモ.md」があれば、そこに書かれた決まり（書き方・作業時間の数え方など）にも従ってください。',
+      '- GitHub CLI（gh）が使えれば、下の記録のアドレスから、本人の作業記録やプルリクエストの中身をくわしく読んでかまいません（本人が関わったところだけを使ってください）。',
+      '- 作業した時刻を見積もるために、このパソコンの中の AI との会話の記録（Claude Code や Codex の会話の記録など）を読んでよいか、先に本人に聞いてください。見積もった時刻は、手がかり（いつの、どの会話や記録か）を添えて本人に見せ、確かめてから欄 1 に使ってください。',
       '', '設定：',
       '- PBL の活動時間（週次報告の対象。これ以外の時間は活動時間外）：' + (days.length ? days.map(function (d) { return mdj(d) + ' ' + byDay[d].join('・'); }).join('、') : 'この月はなし'),
       '- 文体：' + tnd(pref.tone, 'だ・である', 'です・ます'));
@@ -2812,7 +2815,7 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
         return '<div class="step' + (i < 1 ? ' past' : i === 1 ? ' now' : '') + '" style="--sc:' + ST[k].c + '"><span class="dot">' + ic(i < 1 ? 'check' : ST[k].icon) + '</span>' + ST[k].t + '</div>';
       }).join('') + '</div>' + mk(1) + '</div>' +
       '<h2 class="dtitle">メニューの写真を載せる</h2>' +
-      '<div class="nextbox">' + bub('hammer', ST.working.c) + '<div class="nt"><b>あなたの番です</b>AI に話しかけて、作業を進めましょう。できたら「見てもらいたい」と伝えます。</div><span class="btn sec sm">' + ic('copy') + 'AI に頼む文をコピー</span>' + mk(2) + '</div>' +
+      '<div class="nextbox">' + bub('hammer', ST.working.c) + '<div class="nt"><b>あなたの番です</b>AI に話しかけて、作業を進めましょう。できたら「見てもらいたいです」と伝えます。</div><span class="btn sec sm">' + ic('copy') + 'AI に頼む文をコピー</span>' + mk(2) + '</div>' +
       '<section><div class="isec">' + ic('card') + 'カードの中身 ' + mk(3) + '</div><div class="md"><h4>やりたいこと</h4><p>メニューの一覧に、料理の写真を載せたい。</p><h4>完成の目安</h4><p class="task">☐ スマホでも写真の大きさがそろっている</p></div></section>' +
       '<section><div class="isec">' + ic('timeline') + 'このカードの流れ ' + mk(4) + '</div>' +
         '<div class="ev" style="--tc:' + TYPES.log.color + '"><div class="time">14:20</div><div class="icon">' + ic('log') + '</div><div class="box"><div class="head"><span class="who">メンバーA</span> の作業記録</div><div class="body"><div class="md"><p>写真の大きさをそろえた ／ 次は、写真がないときの表示を決める</p></div></div></div></div>' +
@@ -2876,7 +2879,7 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
       ]) +
       '<h3 class="gsub">' + ic('card') + '作業カードを開いたとき</h3>' + gPair(guideCardMock(), [
         [1, '段階', 'このカードが、いまどの段階にあるかが分かります。'],
-        [2, '次にすること', 'いまあなたがすることが出ます。「AI に頼む文をコピー」を押すと、AI に貼る文（例:「#9 の続きをやりたい」）がコピーされます。', 'ai'],
+        [2, '次にすること', 'いまあなたがすることが出ます。「AI に頼む文をコピー」を押すと、AI に貼る文（例:「#9 の続きをやりたいです」）がコピーされます。', 'ai'],
         [3, 'カードの中身', 'やりたいこと・理由・完成の目安です。完成の目安は、チェック項目になります。'],
         [4, 'このカードの流れ', '作業記録（AI との対話の要約）・リーダーの判断・お知らせ・プルリクエストが、時間の順に並びます。'],
         [5, '作業者', 'いっしょに作業する人を足せます。作業者は、変更を保存したときのコミットに、共同作業者として入ります。'],
@@ -2931,7 +2934,7 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
         '<p>相談するときは、「知らせる」を押します。相手の作業カードに「お知らせ」として書き込まれ、相手が AI と作業中なら、相手の AI にも届きます。担当者どうしで決められないときは、リーダーに範囲の分け方を決めてもらいましょう。</p>' +
         '<p>作業の重なりは、同じリポジトリの中だけで調べます。別のリポジトリのカードとは比べません。</p>' +
         '<h3>' + bub('stop', 'var(--c-red)', 'sm') + 'コンフリクト</h3><p>プルリクエストの変更と、main の最新の変更が、同じファイルの同じ場所を変えていて、自動ではまとめられない状態です。コンフリクトがある間は、main にマージできません。</p>' +
-        '<p>担当者が、自分の AI に「最新を受け取って、コンフリクトを解消して」と頼むと、AI と一緒に解消できます。どちらの変更を残すかは、AI がたずねてくるので、一緒に決めます。</p>' };
+        '<p>担当者が、自分の AI に「最新を受け取って、コンフリクトを解消してください」と頼むと、AI と一緒に解消できます。どちらの変更を残すかは、AI がたずねてくるので、一緒に決めます。</p>' };
     },
     devs: function () {
       var others = W && W.others && W.others.length ? '<div class="note"><b>キットがまだ入っていないリポジトリ</b><ul>' + W.others.map(function (o) { return '<li><code>' + esc(o.key) + '</code></li>'; }).join('') + '</ul>リーダーがキットを導入して <code>kyoudou setup</code> を実行すると、リポジトリとして並びます。</div>' : '';
@@ -2944,7 +2947,7 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
         '<h3>' + bub('help', 'var(--p2)', 'sm') + 'リポジトリが出てこないとき</h3><p>次の 3 つを確かめてください。</p><ol>' +
         '<li>リーダーから、そのリポジトリに招待されていて、GitHub から届いた招待を承認しているか。</li>' +
         '<li>そのリポジトリに、共同作業ボードの GitHub App が入っているか。GitHub App を入れられるのは、リポジトリの持ち主か、組織の管理者です。' + (W && W.installUrl ? ' <a href="' + esc(W.installUrl) + '" target="_blank" rel="noopener">GitHub App を入れる</a>' : '') + '</li>' +
-        '<li>そのリポジトリに、共同作業キットが入っているか。リーダーが AI に「このリポジトリに共同作業キットを導入して、初期設定して」と頼むと導入されます。</li></ol>' + others };
+        '<li>そのリポジトリに、共同作業キットが入っているか。リーダーが AI に「このリポジトリに共同作業キットを導入して、初期設定してください」と頼むと導入されます。</li></ol>' + others };
     },
     meet: function () {
       return { icon: 'meet', title: '会議メモ', body:
@@ -2953,7 +2956,7 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
         '<p>やることの「カードにする」を押すと、担当と期限の入った作業カードができ、会議メモのその行に、カードの番号が書き足されます。作業カードは、会議メモと同じリポジトリに出ます。担当がほかの人なら、その人と、その人の AI にも知らせます。</p>' +
         '<p>会議に参加したリーダー本人がカードにすると、その場で「採用」になります。ほかの人が作る場合や、リーダーが会議に参加していなかった場合は「採用待ち」から始まります。</p>' +
         '<h3>' + bub('folder', 'var(--p2)', 'sm') + '残る場所</h3><p>会議メモは、GitHub に「会議メモ」のラベルを付けた Issue として残ります。リポジトリの画面で書いたときは、そのリポジトリに残ります。ホームで書いたときは、書く画面の「保存先のリポジトリ」に残ります（書けるリポジトリが 1 つなら、そこに残ります）。</p>' +
-        '<h3>' + bub('spark', 'var(--p2)', 'sm') + 'AI に頼むとき</h3><p>自分の AI に「今日の会議メモを記録して」と話しかけても記録できます。そのときは、AI が作業しているリポジトリに記録されます。こちらの一覧にも同じように並びます。</p>' +
+        '<h3>' + bub('spark', 'var(--p2)', 'sm') + 'AI に頼むとき</h3><p>自分の AI に「今日の会議メモを記録してください」と話しかけても記録できます。そのときは、AI が作業しているリポジトリに記録されます。こちらの一覧にも同じように並びます。</p>' +
         '<div class="note">同じ会議メモを、ほかの人が先に更新していた場合は、上書きせずに処理を中断します。書いた内容を手元に控えてから、ホームの「再読み込み」を押し、もう一度直してください。</div>' };
     },
     summary: function () {
@@ -3001,21 +3004,21 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
         '<li><b>保留にする</b>: いったん止めます。カードは開いたまま残り、あとで採用できます。</li>' +
         '<li><b>見送る</b>: 今回は作らないことにして、カードを閉じます。</li>' +
         '<li><b>統合する</b>: 同じようなカードを 1 つにまとめます。まとめ先のカードを選ぶと、元のカードは閉じ、両方のカードに記録が残ります。元のカードの本文やプルリクエストは、まとめ先には移りません。</li>' +
-        '<li><b>main にマージする</b>: 採用済みで、プルリクエストが出ているカードに出ます。コンフリクトがあるときは押せないので、担当者に「最新を受け取って、コンフリクトを解消して」と伝えてください。作業範囲に書かれていない変更があるときは、カードに知らせが出るので、担当者に理由を聞いてから決めます（「作業範囲が広がったとき」の説明）。</li></ul>' +
+        '<li><b>main にマージする</b>: 採用済みで、プルリクエストが出ているカードに出ます。コンフリクトがあるときは押せないので、担当者に「最新を受け取って、コンフリクトを解消してください」と伝えてください。作業範囲に書かれていない変更があるときは、カードに知らせが出るので、担当者に理由を聞いてから決めます（「作業範囲が広がったとき」の説明）。</li></ul>' +
         '<p>見送り・統合・マージは、押したあとに確認が出ます。</p>' +
         '<h3>' + bub('spark', 'var(--p2)', 'sm') + 'たまった判断を、まとめて片付ける</h3><p>複数の判断をまとめたいときは、自分の AI に「たまっている判断をまとめて片付けたい」と頼みます。AI が採用待ちとマージ待ちを全部読み、1 件ずつ「おすすめ」を付けて 1 つの一覧で示します。「おすすめどおりで」「2 は保留、ほかはおすすめどおり」のように、まとめて答えられます。AI は、了承したものだけを実行します。</p>' +
         '<h3>' + bub('meet', 'var(--c-meet)', 'sm') + '会議で決まったやること</h3><p>会議に参加したリーダー本人がやることをカードにすると、その場で「採用」になります。</p>' +
-        '<h3>' + bub('kit', 'var(--p2)', 'sm') + '共同作業キットの更新</h3><p>キットの更新は、作業カードにしません。リーダーが AI に「共同作業キットを最新版に更新して」と頼むと、キットの変更がラベル「共同作業キット」のプルリクエストになり、ホームの「判断待ち」とリポジトリの画面に出ます。採用の判断はいらず、中身を確かめてマージします。作業カードの数や進み具合、活動のまとめには入りません。</p>' +
+        '<h3>' + bub('kit', 'var(--p2)', 'sm') + '共同作業キットの更新</h3><p>キットの更新は、作業カードにしません。リーダーが AI に「共同作業キットを最新版に更新してください」と頼むと、キットの変更がラベル「共同作業キット」のプルリクエストになり、ホームの「判断待ち」とリポジトリの画面に出ます。採用の判断はいらず、中身を確かめてマージします。作業カードの数や進み具合、活動のまとめには入りません。</p>' +
         '<p>更新をおすすめするキットの新しい版が出ると、リーダーのホームの「判断待ち」と、リポジトリの画面に「共同作業キットの新しい版」が出ます。「キットの更新方法」から、AI に頼む文をコピーできます。メンバーは、何もしなくてかまいません。</p>' +
         '<div class="note">リーダーかどうかは、リポジトリごとに、そのリポジトリの <code>.kyoudou/config</code> の <code>leader=</code> で決まります。リーダーでない人の画面には、ボタンは出ません。</div>' };
     },
     ai: function () {
       return { icon: 'spark', title: 'AI への頼み方', body:
         '<p>実際に作るのは、各自のパソコンの AI（Claude Code など）です。共同作業ボードは、メンバーの作業状況を見て、決めて、知らせるための画面です。</p>' +
-        '<p>AI には、ふだんの言葉で話しかけます。作業カードの番号を伝えると（例: 「#12 の作業を始めて」）、AI がそのカードのブランチに移って作業を始めます。AI ツールでは、そのリポジトリのフォルダを開いてから頼みます。</p>' +
+        '<p>AI には、ふだんの言葉で話しかけます。作業カードの番号を伝えると（例: 「#12 の作業を始めてください」）、AI がそのカードのブランチに移って作業を始めます。AI ツールでは、そのリポジトリのフォルダを開いてから頼みます。</p>' +
         '<h3>' + bub('chat', 'var(--p2)', 'sm') + '会話は、作業カードごとに分ける</h3><ul>' +
         '<li>1 つの会話では、1 枚の作業カードだけを進めます。別のカードを始めるときは、AI ツールで新しい会話（Claude Code では「新しいセッション」）を始めます（会話が長くなりすぎず、カードごとの記録がまざらないため）。</li>' +
-        '<li>日をあけて続けるときも、新しい会話で「#12 の続きをやりたい」と頼めば、AI が作業記録から続きを読みます。</li>' +
+        '<li>日をあけて続けるときも、新しい会話で「#12 の続きをやりたいです」と頼めば、AI が作業記録から続きを読みます。</li>' +
         '<li>同じフォルダで、2 つの会話を同時に動かさないでください（ブランチが切り替わり、作業がまざります）。</li></ul>' +
         '<h3>' + bub('spark', 'var(--p2)', 'sm') + 'よく使う頼み方</h3><ul>' + ASKS.map(function (a) { return '<li><b>' + esc(a[1]) + '</b>: 「' + esc(a[2]) + '」</li>'; }).join('') + '</ul>' +
         '<p>「AI に頼む文をコピー」のボタンを押すと、その文がコピーされます（マウスを乗せると、コピーされる文が見えます）。AI との会話に貼り付けて、続きを書き足して使えます。</p>' +
@@ -3028,7 +3031,7 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
         '<li><b>理由・背景</b>: なくてもかまいません。</li>' +
         '<li><b>完成の目安</b>: 1 行に 1 つ書くと、チェック項目になります。</li>' +
         '<li><b>期限</b>: なくてもかまいません。過ぎると、カードに赤く出ます。</li></ul>' +
-        '<p>出したカードは「採用待ち」になり、リーダーが採用するかを決めます。実際に作るときは、自分の AI に「#番号 の作業を始めて」と頼みます。</p>' +
+        '<p>出したカードは「採用待ち」になり、リーダーが採用するかを決めます。実際に作るときは、自分の AI に「#番号 の作業を始めてください」と頼みます。</p>' +
         '<h3>' + bub('warn', 'var(--c-warn)', 'sm') + '作業範囲は AI が書きます</h3><p>作業範囲（触る画面・機能と、触るファイル）は、ほかの作業カードと作業が重なっていないかを調べるのに使います。ここでは書かずに、作業を始めるときに AI がコードを見て書きます。名前は、ほかのカードで使われているものにそろえます。書いた内容は、AI が作業する人に伝えます。</p>' };
     }
   };
@@ -3158,17 +3161,17 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
     if (lead && c.col === 'review' && !conflict) return box('compass', 'var(--pt)', 'リーダーのあなたへ: マージする前に、変更内容を確認しましょう', 'この画面の「リーダーの判断」から main にマージできます。', '');
     if (lead && !mine && conflict) return box('stop', 'var(--c-red)', 'コンフリクトを解消するのを待っています', '担当の ' + pn(c.owner) + ' さんが直すと、マージできるようになります。', '');
     if (lead && c.col === 'waiting') return box('compass', 'var(--pt)', 'リーダーのあなたへ: 採用するか決めましょう', 'この画面の「リーダーの判断」から決められます。', '');
-    if (mine && conflict) return boxH('stop', 'var(--c-red)', 'コンフリクトを解消しましょう', ask('#' + c.n + ' の最新を受け取って、コンフリクトを解消して', 'コンフリクトを解消する', 'コピーした文を AI との会話に貼り付けて送ります。AI と一緒に解消できます。'));
+    if (mine && conflict) return boxH('stop', 'var(--c-red)', 'コンフリクトを解消しましょう', ask('#' + c.n + ' の最新を受け取って、コンフリクトを解消してください', 'コンフリクトを解消する', 'コピーした文を AI との会話に貼り付けて送ります。AI と一緒に解消できます。'));
     // 下書きのプルリクエストを出しているときは、できあがったら下書きを解除してもらう
-    var fin = c.drafts.length ? 'できあがったら「下書きを解除して」と頼むと、リーダーの確認に進みます。' : 'できたら「見てもらいたい」と伝えます。';
+    var fin = c.drafts.length ? 'できあがったら「下書きを解除してください」と頼むと、リーダーの確認に進みます。' : 'できたら「見てもらいたいです」と伝えます。';
     if (mine && c.col === 'working') return boxH('hammer', ST.working.c, 'あなたの番です', (c.drafts.length ? 'プルリクエストは下書きで出しています（まだマージされません）。' : '') + (c.logs.length
-      ? '続きは、' + ask('#' + c.n + ' の続きをやりたい', 'この作業カードの続きをする', 'コピーした文を AI との新しい会話に貼り付けて送ります（いまの会話が残っていれば、そのまま続けてかまいません）。' + fin)
-      : ask('#' + c.n + ' の作業を始めて', 'この作業カードの作業を始める', 'コピーした文を AI との新しい会話に貼り付けて送ります。このカードの作業は、その会話で進めます。' + fin)));
+      ? '続きは、' + ask('#' + c.n + ' の続きをやりたいです', 'この作業カードの続きをする', 'コピーした文を AI との新しい会話に貼り付けて送ります（いまの会話が残っていれば、そのまま続けてかまいません）。' + fin)
+      : ask('#' + c.n + ' の作業を始めてください', 'この作業カードの作業を始める', 'コピーした文を AI との新しい会話に貼り付けて送ります。このカードの作業は、その会話で進めます。' + fin)));
     if (mine && c.col === 'review') return c.R.auto && c.adopted
       ? box('review', ST.review.c, '自動マージを待っています', '条件がそろいしだい、自動で ' + c.R.main + ' にマージされます。待つ間に、次の作業を始めてもかまいません。', '')
       : box('review', ST.review.c, 'リーダーの確認を待っています', '待つ間に、次の作業を始めてもかまいません。', '');
     if (mine && c.col === 'waiting') return c.R.proto === 'no' ? box('bulb', ST.waiting.c, 'リーダーの判断を待っています', '採用されるまで、実装は始めずに待ちます。', '')
-      : boxH('bulb', ST.waiting.c, 'リーダーの判断を待っています', '待つ間も、自分のブランチで試作してかまいません。試作するときは、' + ask('#' + c.n + ' の作業を始めて', 'この作業カードの作業を始める', 'コピーした文を AI との会話に貼り付けて送ります。'));
+      : boxH('bulb', ST.waiting.c, 'リーダーの判断を待っています', '待つ間も、自分のブランチで試作してかまいません。試作するときは、' + ask('#' + c.n + ' の作業を始めてください', 'この作業カードの作業を始める', 'コピーした文を AI との会話に貼り付けて送ります。'));
     return box(ST[c.col].icon, ST[c.col].c, '' + pn(c.owner) + ' さんの作業です', conflict ? 'プルリクエストにコンフリクトがあります。' : ST[c.col].t + 'の段階です' + (c.drafts.length ? '（プルリクエストは下書きで、まだ作業の途中です）' : '') + '。気づいたことがあれば、この画面の「担当者と、その AI に知らせる」から伝えられます。', '', 'gray');
   }
   // 作業カードの作業者（いっしょに作業する人）。kyoudou save のコミットに、共同作業者として入る
@@ -3187,7 +3190,7 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
         html += '<div class="madd"><select id="wk-add" aria-label="作業者に足す人"><option value="">作業者を足す…</option>' + cands.map(function (l) { return '<option value="' + esc(l) + '">' + esc(pn(l)) + (prof(l) && prof(l).name ? '（@' + esc(l) + '）' : '') + '</option>'; }).join('') + '</select>' +
           '<button class="btn sec sm" type="button" data-web="workers" data-c="' + esc(c.id) + '" data-pick="1">足す</button></div>';
       }
-      html += '<div class="hint" style="font-size:12px">作業者は、<code>kyoudou save</code> のコミットに共同作業者（Co-authored-by）として入ります。</div>';
+      html += '<div class="hint" style="font-size:12px">AI が変更をコミットするとき、作業者は共同作業者（Co-authored-by）としてコミットに入ります。</div>';
       html += '<div class="act-msg" id="wk-msg" role="status"></div>';
     }
     return html + '</div>';
@@ -3308,7 +3311,7 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
     if (s.outside.length) html += '<p>プルリクエストで、作業範囲に書かれていないファイルも変わっています（' + s.outside.length + ' 件）。</p>';
     if (mine) {
       html += s.ask ? '<p class="todo">AI に、作業範囲を実際の変更に合わせて直してもらい、理由も書いてもらいましょう。' + (c.R.auto && s.outside.length ? 'このままでは、自動ではマージされません。' : '') + '</p>' +
-          aiCopyBtn(askIn(c.R, '#' + c.n + ' の作業範囲を、実際の変更に合わせて直して（理由も書いて）'), 'sec sm', '作業範囲を実際の変更に合わせて直す')
+          aiCopyBtn(askIn(c.R, '#' + c.n + ' の作業範囲を、実際の変更に合わせて直してください（理由も書いてください）'), 'sec sm', '作業範囲を実際の変更に合わせて直す')
         : '<p class="todo">理由が書かれているので、このままでかまいません。</p>';
     } else if (lead) {
       html += s.ask ? '<p class="todo">何のための変更か、担当の ' + esc(pn(c.owner)) + ' さんに聞いてからマージしましょう。</p>' +
@@ -3440,11 +3443,11 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
       html += '<div><div class="flab">ほかのリポジトリのメンバー</div>' + (past.length
         ? '<ul class="mlist3 scroll">' + past.map(function (l) { return memRow(R, l, '<button class="btn sec sm" type="button" data-web="invite" data-login="' + esc(l) + '">' + ic('plus') + '招待する</button>'); }).join('') + '</ul>'
         : '<p class="hint" style="margin:0">ほかのリポジトリで一緒だった人が、ここに並びます。</p>') + '</div>' +
-        '<div><div class="flab">GitHub のユーザー名で招待する</div><div class="madd"><input id="mb-login" maxlength="39" placeholder="例: yamada-k" aria-label="招待する人の GitHub のユーザー名" autocomplete="off"><button class="btn sm" type="button" data-web="invite">' + ic('plus') + '招待する</button></div>' +
+        '<div><div class="flab">GitHub のユーザー名で招待する</div><div class="madd"><input id="mb-login" maxlength="39" placeholder="例: 424m-lang" aria-label="招待する人の GitHub のユーザー名" autocomplete="off"><button class="btn sm" type="button" data-web="invite">' + ic('plus') + '招待する</button></div>' +
         '<p class="hint" style="margin:6px 0 0">招待された人に GitHub から招待が届きます。承認すると、このリポジトリのメンバーになります。</p></div>';
     } else if (lead) {
-      html += '<div class="nextbox gray">' + bub('spark', 'var(--p2)', 'sm') + '<div class="nt"><b>メンバーを招待するには</b>AI に「@ユーザー名 をメンバーに追加して」と頼みます。</div>' + aiCopyBtn('@ユーザー名 をメンバーに追加して', 'sec sm', 'メンバーを招待する。@ユーザー名 は書きかえる') + '</div>' +
-        '<div class="nextbox gray">' + bub('compass', 'var(--pt)', 'sm') + '<div class="nt"><b>リーダーを変えるには</b>AI に「リーダーを @ユーザー名 に変えて」（交代）か「@ユーザー名 もリーダーにして」（2 人にする）と頼みます。</div>' + aiCopyBtn('リーダーを @ユーザー名 に変えて', 'sec sm', 'リーダーを変える。@ユーザー名 は書きかえる') + '</div>';
+      html += '<div class="nextbox gray">' + bub('spark', 'var(--p2)', 'sm') + '<div class="nt"><b>メンバーを招待するには</b>AI に「@ユーザー名 をメンバーに追加してください」と頼みます。</div>' + aiCopyBtn('@ユーザー名 をメンバーに追加してください', 'sec sm', 'メンバーを招待する。@ユーザー名 は書きかえる') + '</div>' +
+        '<div class="nextbox gray">' + bub('compass', 'var(--pt)', 'sm') + '<div class="nt"><b>リーダーを変えるには</b>AI に「リーダーを @ユーザー名 に変えてください」（交代）か「@ユーザー名 もリーダーにしてください」（2 人にする）と頼みます。</div>' + aiCopyBtn('リーダーを @ユーザー名 に変えてください', 'sec sm', 'リーダーを変える。@ユーザー名 は書きかえる') + '</div>';
     } else {
       html += '<p class="hint" style="margin:0">メンバーを招待できるのは、このリポジトリのリーダー（' + R.leaders.map(function (l) { return esc(pn(l)); }).join('、') + '）です。</p>';
     }
@@ -3455,9 +3458,9 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
   var KIT_URL = 'https://github.com/424m-lang/kyoudou-kit';
   function openAddRepo() {
     // gh（GitHub CLI）でログインしていないときは、AI が入れ方とログインのしかたを案内する（パスワードやコードは本人が入れる）
-    var ask = 'このフォルダを、共同作業ボードで管理できるようにしたい。まだ GitHub にアップロードしていなければ、非公開のリポジトリとしてアップロードして。' +
-      'GitHub CLI（gh）が入っていない、またはログインしていなければ、入れ方とログインのしかたを案内して（パスワードやワンタイムコードは私が入力する）。' +
-      'そのあと、共同作業キット（' + KIT_URL + '）の README の「はじめかた」に従ってキットを導入し、私をリーダーにして初期設定して。';
+    var ask = 'このフォルダを、共同作業ボードで管理できるようにしたいです。まだ GitHub にアップロードしていなければ、非公開のリポジトリとしてアップロードしてください。' +
+      'GitHub CLI（gh）が入っていない、またはログインしていなければ、入れ方とログインのしかたを案内してください（パスワードやワンタイムコードは私が入力します）。' +
+      'そのあと、共同作業キット（' + KIT_URL + '）の README の「はじめかた」に従ってキットを導入し、私をリーダーにして初期設定してください。';
     var others = W && W.others && W.others.length ? '<div class="nextbox gray arot"><span><b>許可は済んでいて、キットがまだ入っていないリポジトリ：</b>' +
       W.others.map(function (o) { return '<code>' + esc(o.key) + '</code>'; }).join('、') + '（' + cnum(2) + ' のあと再読み込みすると、左の一覧に出ます）</span></div>' : '';
     // スクロールしなくても 1 画面に収まるように、説明は短くし、ボタンは説明の右に置き、画面の例は開いたときだけ出す
@@ -3474,7 +3477,7 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
         '<div class="fa atr">' + (W && W.installUrl ? '<a class="btn sec sm" href="' + esc(W.installUrl) + '" target="_blank" rel="noopener">' + ic('ext') + 'GitHub で許可する</a>' : '<span class="hint">共同作業ボードを管理している人に、許可を頼んでください。</span>') + '</div></div></li>' +
       '<li><div><h3>メンバーを招待する</h3><p>再読み込みすると、左の一覧にリポジトリが出ます。その画面の「メンバー・招待」から、一緒に作る人を招待します。</p>' +
         '<div class="fa atr"><button class="btn sec sm" type="button" data-web="reload">' + ic('refresh') + '再読み込み</button></div></div></li>' +
-      '</ol>' + figView({ parent: 'dev', name: 'lunch-menu', free: true, text: '学食のメニューを見られるアプリを作りたい', cap: '作りたいものや、頼みたいことを書いて送ります。' }, devNote(), '作業をはじめる') + others +
+      '</ol>' + figView({ parent: 'dev', name: 'lunch-menu', free: true, text: '学食のメニューを見られるアプリを作りたいです', cap: '作りたいものや、頼みたいことを書いて送ります。' }, devNote(), '作業をはじめる') + others +
       '<div class="fa mfoot"><p class="hint" style="margin:0;flex:1 1 260px">くわしくは、<a href="' + esc(KIT_URL) + '#readme" target="_blank" rel="noopener">共同作業キットの説明</a>と、使い方の「リポジトリとプロジェクト」にあります。</p>' +
         '<button class="btn ghost" type="button" data-close="1">閉じる</button></div></div></div>');
   }
@@ -3593,7 +3596,7 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
       '<details><summary>' + ic('down') + 'もっと書く（理由・完成の目安・期限）</summary><div class="lf">' +
       '<label>理由・背景<textarea id="nc-why" rows="2" placeholder="例: スマホで押し間違えるという声があった。"></textarea></label>' +
       '<label><span class="lt">完成の目安<span class="opt">1 行に 1 つ</span></span><textarea id="nc-done" rows="3" placeholder="例:&#10;スマホの幅でもボタンが押しやすい&#10;パソコンの表示が崩れない"></textarea></label>' +
-      '<div class="row2"><label>期限<input type="date" id="nc-due"></label></div>' +
+      '<label>期限<input type="date" id="nc-due"></label>' +
       '</div></details>' +
       '<p class="hint" style="margin:10px 0 0">作業範囲（触る画面・機能とファイル）は、作業を始めるときに AI がコードを見て書きます。</p>' +
       '<div class="act-msg" id="nc-msg" role="status"></div>' +
@@ -3754,7 +3757,7 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
     var stale = !!gen && (Date.now() - new Date(gen).getTime()) / 60000 > 60;
     var note = document.getElementById('note');
     note.hidden = !stale;
-    if (stale) note.textContent = 'この画面は ' + ago(gen) + '（' + new Date(gen).toLocaleString('ja-JP') + '）の時点の内容です。最新にするには、AI に「共同作業ボードを更新して」と頼みます。';
+    if (stale) note.textContent = 'この画面は ' + ago(gen) + '（' + new Date(gen).toLocaleString('ja-JP') + '）の時点の内容です。最新にするには、AI に「共同作業ボードを更新してください」と頼みます。';
     if (W && W.teams && W.teams.length > 1) {
       document.getElementById('tswitch').innerHTML = '<select class="tsel" id="team-sel" aria-label="プロジェクトを切り替える">' + W.teams.map(function (t) {
         return '<option value="' + esc(t.key) + '"' + (TEAM && t.key === TEAM.key ? ' selected' : '') + '>プロジェクト: ' + esc(t.label) + '</option>';
@@ -3898,7 +3901,7 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
   function uiAction(x) {
     var k = x.dataset.act, d = S.medit && S.medit.d, el;
     if (k === 'f-clear') { S.fw = ''; S.fmine = false; S.fov = false; S.farea = ''; render(); return; }
-    if (k === 'how-refresh') { toast('最新にするには、AI に「共同作業ボードを更新して」と頼みます（kyoudou board）。'); return; }
+    if (k === 'how-refresh') { toast('最新にするには、AI に「共同作業ボードを更新してください」と頼みます（kyoudou board）。'); return; }
     if (k === 'members') { openMembers(x.dataset.dev); return; }
     if (k === 'start-pc') { openStart(x.dataset.dev); return; }
     if (k === 'kit-pr') { openKitPr(x.dataset.dev, +x.dataset.pr); return; }
