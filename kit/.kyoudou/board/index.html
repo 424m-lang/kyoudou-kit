@@ -737,7 +737,18 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
 .figview{display:flex;flex-direction:column;gap:6px}
 .fvh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14.5px}
 .fvh .btn svg.i{transform:scaleX(-1)}
-.figbtn{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:700}
+.srow button[data-figs]{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;border:0;background:none;padding:2px 0;font:inherit;color:inherit;cursor:pointer}
+.srow button[data-figs]:hover{color:var(--pt);text-decoration:underline}
+.s1row.go{gap:4px}
+.s1row.go i{font-style:normal;color:var(--mute)}
+/* gh のログインの質問（ターミナルの見本）。選ぶものを太い字にする */
+.term{background:#16131c;color:#d9d5e2;border-radius:10px;padding:9px 12px;margin:0 0 8px;font:12.5px/1.6 Consolas,Menlo,monospace}
+.term span{display:block}
+.term i{font-style:normal;color:#6fd08c;font-weight:700}
+.term b{color:#7cc7ff}
+.help-body ul.qa{list-style:none;padding-left:0}
+.help-body ul.qa{margin-bottom:4px}
+.help-body ul.qa li{margin:0 0 6px;line-height:1.6}
 .fctabs{gap:4px}
 .fctabs button{display:inline-flex;align-items:center;gap:5px;border:1px solid transparent;background:none;padding:3px 8px;border-radius:8px;font:inherit;color:inherit;cursor:pointer}
 .fctabs button:hover{background:var(--sunk)}
@@ -1913,7 +1924,7 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
   function figFolder(o) {
     var sib = o.home ? 'ドキュメント' : 'club-site', cap;
     var path = 'C:\\Users\\' + EX_USER + (o.home ? '' : '\\' + o.parent);
-    if (o.home) cap = 'エクスプローラーでホームフォルダを開き、「新規作成」→「フォルダー」で、名前を「' + esc(o.name) + '」にします。もうあれば、そのまま使います。ホームフォルダは、' + HOME_WHERE + 'です（例では「' + EX_USER + '」）。' + HOME_HOW;
+    if (o.home) cap = 'エクスプローラーでホームフォルダを開き、「新規作成」→「フォルダー」で、名前を「' + esc(o.name) + '」にします。もうあれば、そのまま使います。Windows では、PowerShell を開いて <code>mkdir dev</code>、<code>explorer dev</code> を 1 つずつ入力しても、作って開けます。ホームフォルダは、' + HOME_WHERE + 'です（例では「' + EX_USER + '」）。' + HOME_HOW;
     else cap = 'エクスプローラーで、ホームフォルダの「' + esc(o.parent) + '」フォルダ（なければ、同じようにして作ります）を開き、「新規作成」→「フォルダー」で' +
       (o.free ? '、リポジトリにするフォルダを作ります' + MAC_NEW + '。名前は作るものに合わせ、半角の英小文字・数字・ハイフンで付けます（例：' + esc(o.name) + '。そのまま GitHub のリポジトリ名になります）。'
         : '、名前を「' + esc(o.name) + '」にします' + MAC_NEW + '。');
@@ -1940,7 +1951,7 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
       '<div class="aih">何をしましょうか？</div><div class="aibox"><span class="aiph">やりたいことを入力</span></div>' +
       '<div class="aibar"><span class="aichip on">' + FOLD_SVG + 'フォルダを選ぶ ▾</span><span class="aichip">ローカル ▾</span></div>' +
       '<div class="aimenu"><span class="hd">最近使ったフォルダ</span><span>' + FOLD_SVG + 'club-site</span><span class="on">' + FOLD_SVG + 'フォルダを開く' + CUR + '</span></div></div>' +
-      figCap(2, 'フォルダを開く', 'AI ツールで、入力欄の近くにある、フォルダを選ぶところを押し、「フォルダを開く」から「' + esc(o.name) + '」を選びます（Codex は「プロジェクトを選択」→「新しいプロジェクト」）。') + '</figure>';
+      figCap(2, 'フォルダを開く', 'AI ツールで、入力欄の近くにある、フォルダを選ぶところを押し、「フォルダを開く」から「' + esc(o.name) + '」を選びます（Codex は「プロジェクトを選択」→「新しいプロジェクト」）。Claude のデスクトップアプリは、先に「コード」（<code>&lt;/&gt;</code>）の画面に切り替え、実行する場所は「ローカル」にします。') + '</figure>';
   }
   function figTrust(o) {
     return '<figure class="shot"><div class="win" aria-hidden="true">' + aiBar() +
@@ -1971,9 +1982,10 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
   function figView(o, note, step) {
     return '<div class="figview"><div class="fvh"><button type="button" class="btn ghost sm" data-figs="0">' + ic('right') + '手順に戻る</button><b>画面の例：' + esc(step) + '</b></div>' + figCar(o) + note + '</div>';
   }
-  var FIG_BTN = '<button type="button" class="lnk figbtn" data-figs="1">' + ic('image') + '画面の例を見る</button>';
-  // 手順の名前だけを、横に並べる（画面の例を閉じているときの目印）
-  function stepRow(names) { return '<div class="srow">' + names.map(function (x, i) { return '<span>' + sbn(i + 1) + esc(x) + '</span>'; }).join('<i>→</i>') + '</div>'; }
+  // 小さなリンクでは気づかれなかったので、ボタンにして、文より先に置く
+  var FIG_BTN = '<button type="button" class="btn sec inl figbtn" data-figs="1">' + ic('image') + '画面の例を見る</button>';
+  // 手順の名前だけを、横に並べる（押すと、その手順の画面の例が開く）
+  function stepRow(names) { return '<div class="srow">' + names.map(function (x, i) { return '<button type="button" data-figs="1" data-figi="' + i + '" title="画面の例を見る">' + sbn(i + 1) + esc(x) + '</button>'; }).join('<i>→</i>') + '</div>'; }
   var MR_FIG = { parent: 'dev', name: 'monthly-report', title: '依頼文を貼る', text: '大学の PBL（プロジェクト型学習）の「月次個人活動報告」フォームの、次の 3 つの欄の文章を書いてください。', cap: '入力欄に、コピーした依頼文を貼って送ります。毎月、このフォルダで頼みます。' };
   // パソコンで作業を始める手順（道具とログイン → 手元にコピー → 開いて点検 → 作業を始める）。
   // 「リポジトリを追加する」と同じ形にし、説明は短くし、画面の例と dev の説明は開いたときだけ出す。
@@ -1983,25 +1995,23 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
     var R = repoOf(devKey) || curDev(); if (!R || R.error) return;
     var name = R.key.split('/')[1] || R.key;
     var clone = R.url + ' のリポジトリを、いま開いているフォルダの中にコピー（クローン）してください';
-    var login = 'gh auth login -s notifications';
     showOverlay('<div class="modal"><div class="mbox cmp wide" role="dialog" aria-modal="true" aria-labelledby="st-h">' +
       '<div style="display:flex;align-items:center;gap:10px">' + bub('pc', 'var(--p2)') + '<h2 id="st-h" style="margin-right:auto">パソコンで作業を始める</h2><button type="button" class="ibtn" data-close="1" aria-label="閉じる">' + ic('x') + '</button></div>' +
       '<p class="hint" style="margin:0">「' + esc(R.project) + '」のファイルを自分のパソコンにコピーして、AI ツールで作業できるようにします（ボードの閲覧や、作業カード・会議メモの作成は、ブラウザだけでできます）。</p>' +
       '<ol class="steps3 cmp">' +
       '<li><div><h3>道具を入れて、GitHub にログインする<span class="tag once">パソコンごとに 1 回</span></h3>' +
-        '<p>AI ツール（Claude Code・Codex など）・<a href="https://git-scm.com/downloads" target="_blank" rel="noopener">Git</a>・<a href="https://cli.github.com/" target="_blank" rel="noopener">GitHub CLI（gh）</a>を入れてから（<button class="lnk" type="button" data-help="tools">Git と gh の入れ方</button>）、ターミナル（Windows は PowerShell）に、' +
-          '<button class="btn sec inl" type="button" data-copy="' + esc(login) + '" data-copy-msg="コマンドをコピーしました。ターミナルに貼り付けて使えます。">' + ic('copy') + 'コマンドをコピー</button>' +
-          'でコピーした <code>' + esc(login) + '</code> を貼って Enter を押し、ログインします（パスワードやコードは、自分で入れます）。</p></div></li>' +
-      '<li><div><h3>手元にコピーする</h3><p>AI ツールで、ホームフォルダの「dev」フォルダ（なければ作ります）を開いてから、' + aiCopyBtn(clone, 'sec inl', 'このリポジトリを手元にコピーする') +
-        'を押し、コピーした文を AI との会話に貼り付けて送ります。dev の中に「' + esc(name) + '」フォルダができます。</p>' +
-        '<div class="s1row">' + stepRow(['フォルダをつくる', 'フォルダを開く', 'フォルダを信頼する', 'AI に依頼する']) +
-        FIG_BTN + '</div></div></li>' +
-      '<li><div><h3>コピーしたフォルダを開いて、点検する</h3><p>AI ツールで「' + esc(name) + '」フォルダを開き、フォルダを信頼してから（やり方は ' + cnum(2) + ' と同じ）、' + aiCopyBtn('準備できているか点検してください', 'sec inl', '準備ができているかの点検') +
-        'を押し、コピーした文を AI との会話に貼り付けて送ります。まだ済んでいない準備があれば、AI が手順を案内します。作業は、このフォルダで進めます。</p></div></li>' +
+        '<p>AI ツール（Claude Code・Codex など）と、Git・GitHub CLI（gh）を入れてから、GitHub にログインします。Git と gh は、両方とも必要です。まだの人は、次の 2 つを順に進めてください。</p>' +
+        '<div class="s1row go">' + '<button class="btn sec inl" type="button" data-help="tools">' + sbn(1) + 'Git と gh の入れ方</button><i>→</i><button class="btn sec inl" type="button" data-help="ghlogin">' + sbn(2) + 'GitHub へのログイン</button></div></div></li>' +
+      '<li><div><h3>手元にコピーする</h3><p>はじめての人は、先に' + FIG_BTN + 'を押してください（4 つの手順を、絵で説明しています）。</p>' +
+        '<p>AI ツールで、ホームフォルダの「dev」フォルダ（なければ作ります）を開いてから、' + aiCopyBtn(clone, 'sec inl', 'このリポジトリを手元にコピーする') +
+        'を押し、コピーした文を AI との会話に貼り付けて送ります。dev の中に「' + esc(name) + '」フォルダができれば成功です。</p>' +
+        '<div class="s1row">' + stepRow(['フォルダをつくる', 'フォルダを開く', 'フォルダを信頼する', 'AI に依頼する']) + '</div></div></li>' +
+      '<li><div><h3>コピーしたフォルダを開いて、点検する</h3><p>AI ツールで新しい会話を始め、開くフォルダを、dev から<b>「' + esc(name) + '」に変えます</b>（開き方と信頼のしかたは ' + cnum(2) + ' と同じ）。ここの' + aiCopyBtn('準備できているか点検してください', 'sec inl', '準備ができているかの点検') +
+        'を押し、コピーした文（' + cnum(2) + ' とは別の文です）を AI との会話に貼り付けて送ります。まだ済んでいない準備があれば、AI が手順を案内します。作業も、このフォルダで進めます。</p></div></li>' +
       '<li><div><h3>作業を始める</h3><p>自分の作業カードを開き、「AI に頼む文をコピー」でコピーした文（例：「#12 の作業を始めてください」）を AI との会話に貼り付けて送ります。新しく作りたいものがあるときは、「〇〇を作りたいです」と頼みます（AI が作業カードを作ります）。</p>' +
         '<p>1 つの会話では、1 枚の作業カードだけを進めます。別のカードを始めるときは、AI ツールで新しい会話（Claude Code では「新しいセッション」）を始めます。</p></div></li>' +
-      '</ol>' + figView({ parent: EX_USER, name: 'dev', home: true, title: 'AI に依頼する', text: clone, cap: '「AI に頼む文をコピー」でコピーした文を AI との会話に貼り付けて送ります。dev フォルダでは、リポジトリのコピーだけを行います。コピーが終わったら、' + cnum(3) + ' の手順で、そのフォルダを開いて作業します。' }, devNote(true), '手元にコピーする') +
-      '<div class="fa mfoot"><p class="hint" style="margin:0;flex:1 1 260px">くわしくは、<a href="' + esc(KIT_URL) + '/blob/main/docs/guide-member.md#1-参加の準備" target="_blank" rel="noopener">メンバー向けの手引き</a>の「参加の準備」にあります。</p>' +
+      '</ol>' + figView({ parent: EX_USER, name: 'dev', home: true, title: 'AI に依頼する', text: clone, cap: '「AI に頼む文をコピー」でコピーした文を AI との会話に貼り付けて送ります。コマンドを実行してよいかを聞かれたら、内容を見て許可します（<code>git clone</code> や <code>gh repo clone</code> は、GitHub からファイルをコピーする操作です）。dev フォルダでは、リポジトリのコピーだけを行います。コピーが終わったら、' + cnum(3) + ' の手順で、そのフォルダを開いて作業します。' }, devNote(true), '手元にコピーする') +
+      '<div class="fa mfoot"><p class="hint" style="margin:0;flex:1 1 260px">うまくいかないときは、<button class="lnk" type="button" data-help="trouble">困ったとき</button>を見てください。くわしくは、<a href="' + esc(KIT_URL) + '/blob/main/docs/guide-member.md#1-参加の準備" target="_blank" rel="noopener">メンバー向けの手引き</a>の「参加の準備」にあります。</p>' +
         '<button class="btn ghost" type="button" data-close="1">閉じる</button></div></div></div>');
   }
   // 共同作業キットの整備（更新・設定）のプルリクエスト。作業カードではないので、リーダーにだけ、ここと「判断待ち」に出す
@@ -3038,24 +3048,52 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
         '<li>同じフォルダで、2 つの会話を同時に動かさないでください（ブランチが切り替わり、作業がまざります）。</li></ul>' +
         '<h3>' + bub('spark', 'var(--p2)', 'sm') + 'よく使う頼み方</h3><ul>' + ASKS.map(function (a) { return '<li><b>' + esc(a[1]) + '</b>: 「' + esc(a[2]) + '」</li>'; }).join('') + '</ul>' +
         '<p>「AI に頼む文をコピー」のボタンを押すと、その文がコピーされます（マウスを乗せると、コピーされる文が見えます）。AI との会話に貼り付けて、続きを書き足して使えます。</p>' +
-        '<div class="note">パソコンの準備（Git と GitHub CLI、AI ツールのインストール）が済んでいない人は、<a href="' + esc(KIT_URL) + '/blob/main/docs/guide-member.md#1-参加の準備" target="_blank" rel="noopener">メンバー向けの手引きの「参加の準備」</a>と、<button class="lnk" type="button" data-help="tools">Git と gh の入れ方</button>を見てください。ボードの閲覧や、作業カード・会議メモの作成は、ブラウザだけでできます。</div>' };
+        '<div class="note">パソコンの準備（Git と GitHub CLI、AI ツールのインストール）が済んでいない人は、<a href="' + esc(KIT_URL) + '/blob/main/docs/guide-member.md#1-参加の準備" target="_blank" rel="noopener">メンバー向けの手引きの「参加の準備」</a>と、<button class="lnk" type="button" data-help="tools">Git と gh の入れ方</button>・<button class="lnk" type="button" data-help="ghlogin">GitHub へのログイン</button>・<button class="lnk" type="button" data-help="trouble">困ったとき</button>を見てください。ボードの閲覧や、作業カード・会議メモの作成は、ブラウザだけでできます。</div>' };
     },
-    // Git と gh の入れ方とログインのしかた（docs/guide-member.md の「Git と GitHub CLI（gh）の入れ方」と同じ内容）
+    // Git と gh の入れ方（docs/guide-member.md の「Git と GitHub CLI（gh）の入れ方」と同じ内容）。ログインは ghlogin、うまくいかないときは trouble に分ける（1 画面に収めるため）
     tools: function () {
-      function cmd(c) {
-        return '<div class="cmdl"><code>' + esc(c) + '</code><button class="btn sec sm" type="button" data-copy="' + esc(c) + '" data-copy-msg="コマンドをコピーしました。ターミナルに貼り付けて使えます。">' + ic('copy') + 'コピー</button></div>';
-      }
       return { icon: 'pc', title: 'Git と GitHub CLI（gh）の入れ方', body:
-        '<p>Git は変更を記録する道具、GitHub CLI（gh）は GitHub とやりとりする道具です。パソコンごとに 1 回だけ入れます（ふだんは AI が使います）。</p>' +
-        '<h3>' + bub('pc', 'var(--p2)', 'sm') + 'Windows に入れる</h3><p>スタートメニューで「PowerShell」を探して開き、次の 2 つを 1 つずつ貼り付けて Enter を押します。変更を許可するかを聞かれたら「はい」を選びます。</p>' +
-        cmd('winget install --id Git.Git -e --source winget') + cmd('winget install --id GitHub.cli -e --source winget') +
+        '<p>Git は変更を記録する道具、GitHub CLI（gh）は GitHub とやりとりする道具です。<b>両方とも必要です</b>（Git がないと、GitHub へのログインが途中で止まります）。パソコンごとに 1 回だけ入れます。</p>' +
+        '<h3>' + bub('pc', 'var(--p2)', 'sm') + 'Windows に入れる</h3><p>スタートメニューで「PowerShell」を探して開き、次の 2 つを 1 つずつ貼り付けて Enter を押します。</p>' +
+        cmdLine('winget install --id Git.Git -e --source winget') + cmdLine('winget install --id GitHub.cli -e --source winget') +
+        '<ul><li>規約に同意するかを聞かれたら、内容を確かめて <code>Y</code> と入れ、Enter を押します。</li><li>「変更を許可しますか？」と出たら「はい」を選びます。</li></ul>' +
         '<p>うまくいかないときは、<a href="https://git-scm.com/download/win" target="_blank" rel="noopener">Git</a> と <a href="https://cli.github.com/" target="_blank" rel="noopener">gh</a> のサイトからダウンロードして入れます（設定は最初のままで進めます）。</p>' +
-        '<h3>' + bub('pc', 'var(--p2)', 'sm') + 'Mac に入れる</h3><p><a href="https://brew.sh/" target="_blank" rel="noopener">Homebrew</a> を入れてから、「ターミナル」に貼り付けて Enter を押します。</p>' + cmd('brew install git gh') +
-        '<h3>' + bub('check', 'var(--ok)', 'sm') + '入ったか確かめる</h3><p>ターミナルと AI ツールを、いったんすべて閉じて開き直します。次の 2 つを入力し、どちらも番号が出れば入っています。</p>' + cmd('git --version') + cmd('gh --version') +
-        '<h3>' + bub('members', 'var(--pt)', 'sm') + 'GitHub にログインする</h3>' + cmd('gh auth login -s notifications') +
-        '<ol><li>上下の矢印キーと Enter で、「GitHub.com」「HTTPS」「Login with a web browser」を選びます。「(Y/n)」と出る質問は、そのまま Enter を押します。</li>' +
-        '<li>画面に出るコードを控えて Enter を押し、開いたブラウザでコードを入れて承認します。</li></ol>' +
-        '<div class="note">パスワードやコードは、AI には渡さず、自分で入力してください。<code>-s notifications</code> は、キットが GitHub からのメールを減らすための権限です。</div>' };
+        '<h3>' + bub('pc', 'var(--p2)', 'sm') + 'Mac に入れる</h3><p><a href="https://brew.sh/" target="_blank" rel="noopener">Homebrew</a> を入れてから、「ターミナル」に貼り付けて Enter を押します。</p>' + cmdLine('brew install git gh') +
+        '<h3>' + bub('check', 'var(--ok)', 'sm') + '入ったか確かめる</h3><p>ターミナル（Windows は PowerShell）と AI ツールを、いったん<b>すべて閉じて</b>開き直します。次の 2 つを 1 つずつ入力し、どちらも番号が出れば入っています。</p>' + cmdLine('git --version') + cmdLine('gh --version') +
+        '<p>入ったら、次は <button class="btn sec inl" type="button" data-help="ghlogin">' + ic('members') + 'GitHub へのログイン</button> です。番号が出ないときは、<button class="lnk" type="button" data-help="trouble">困ったとき</button>を見てください。</p>' };
+    },
+    // 質問と順番は、gh のソース（pkg/cmd/auth/shared/login_flow.go・git_credential.go）で確かめたもの（2026-12-23）
+    ghlogin: function () {
+      function q(t, a) { return '<span><i>?</i> ' + t + ' <b>' + a + '</b></span>'; }
+      return { icon: 'members', title: 'GitHub へのログイン', body:
+        '<h3>' + bub('pc', 'var(--p2)', 'sm') + '1. ログインを始める</h3><p>ターミナル（Windows は PowerShell）に貼り付けて Enter を押します。</p>' + cmdLine('gh auth login -s notifications') +
+        '<h3>' + bub('chat', 'var(--p2)', 'sm') + '2. 質問に答える</h3><p>英語の質問は、<b>答えを待っている</b>ところです（止まっていません）。矢印キーで次の太い字のものを選び、Enter を押します。</p>' +
+        '<div class="term" role="group" aria-label="質問と選ぶもの">' + q('Where do you use GitHub?', 'GitHub.com') + q('How would you like to authenticate GitHub CLI?', 'Login with a web browser') +
+          q('What is your preferred protocol for Git operations on this host?', 'HTTPS') + q('How would you like to proceed?', 'Set up gh as your Git credential helper') + '</div>' +
+        '<p>質問は、gh の版によって少し違います。「(Y/n)」と出たら、そのまま Enter を押します。</p>' +
+        '<h3>' + bub('ext', 'var(--p2)', 'sm') + '3. ブラウザで承認する</h3><ol>' +
+        '<li>ターミナルにコード（One-time code）が出ます。Enter を押すと、ブラウザが開きます（開かなければ、<a href="https://github.com/login/device" target="_blank" rel="noopener">github.com/login/device</a> を開きます）。</li>' +
+        '<li>GitHub にログインし、コードの欄に貼り付けます（Windows は Ctrl + V、Mac は command + V）。コードは、もうコピーされています。</li>' +
+        '<li>内容を確かめて「Authorize」を押します。「Congratulations, you\'re all set!」と出たら、ターミナルに戻ります。</li></ol>' +
+        '<h3>' + bub('check', 'var(--ok)', 'sm') + '4. ログインできたか確かめる</h3>' + cmdLine('gh auth status') +
+        '<p>自分のユーザー名が出れば完了です。ログインは、基本的に最初の 1 回だけです（<code>-s notifications</code> は、GitHub からのメールを減らすための権限です）。進めないときは、<button class="lnk" type="button" data-help="trouble">困ったとき</button>を見てください。</p>' +
+        '<div class="note">コードを入れてよいのは、自分の画面に出たものだけです。人から送られてきたコードは入れず、自分のコードは、ほかの人にも AI にも見せないでください。</div>' };
+    },
+    trouble: function () {
+      function row(t, b) { return '<li><b>' + t + '</b><br>' + b + '</li>'; }
+      return { icon: 'warn', title: '準備で困ったとき', body:
+        '<h3>' + bub('pc', 'var(--p2)', 'sm') + 'ターミナルで</h3><ul class="qa">' +
+        row('「gh」や「git」が認識されない', 'ターミナルをすべて閉じて、開き直します。直らなければ、パソコンを再起動します。') +
+        row('「unable to find git executable in PATH」と出た', 'ログインが途中で止まっています。<button class="lnk" type="button" data-help="tools">Git を入れて</button>ターミナルを開き直し、<button class="lnk" type="button" data-help="ghlogin">ログイン</button>をやり直します。') +
+        row('コードの期限が切れた', 'ログインをやり直すと、新しいコードが出ます。') +
+        row('通知の権限（notifications）だけ足りない', '次を実行し、ブラウザで承認します。' + cmdLine('gh auth refresh -h github.com -s notifications')) + '</ul>' +
+        '<h3>' + bub('spark', 'var(--p2)', 'sm') + 'AI ツールで</h3><ul class="qa">' +
+        row('AI が「gh」や「git」を見つけられない', 'AI ツールを完全に終了して、開き直します（Windows では、タスクバーの隅のアイコンから終了します）。') +
+        row('コマンドを実行してよいか聞かれた', '内容を見て許可します。<code>git clone</code> や <code>gh repo clone</code> は、GitHub からファイルをコピーする操作です。分からなければ、先に AI に聞きます。') +
+        row('カードやファイルが見つからない', '開くフォルダは、コピーを頼むときは dev、点検と作業のときは、コピーしてできたフォルダです。') + '</ul>' +
+        '<h3>' + bub('check', 'var(--ok)', 'sm') + 'Windows の許可の画面</h3><ul class="qa">' +
+        row('AI がソフトを入れる途中で止まった', 'タスクバーで光っている青と黄色の盾のアイコンを押し、入れるソフト（Node.js など）の名前を確かめて「はい」を押します。AI の説明と違う名前なら「いいえ」を押します。') +
+        row('許可の画面が消えた・管理者のパスワードが分からない', 'AI に「もう一度インストールしてください」「管理者の権限を使わずに入れてください」と頼みます。') + '</ul>' };
     },
     newcard: function () {
       return { icon: 'bulb', title: '作業カードの書き方', body:
@@ -3068,6 +3106,10 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
         '<h3>' + bub('warn', 'var(--c-warn)', 'sm') + '作業範囲は AI が書きます</h3><p>作業範囲（触る画面・機能と、触るファイル）は、ほかの作業カードと作業が重なっていないかを調べるのに使います。ここでは書かずに、作業を始めるときに AI がコードを見て書きます。名前は、ほかのカードで使われているものにそろえます。書いた内容は、AI が作業する人に伝えます。</p>' };
     }
   };
+  // 説明の中の、コピーできるコマンド
+  function cmdLine(c) {
+    return '<div class="cmdl"><code>' + esc(c) + '</code><button class="btn sec sm" type="button" data-copy="' + esc(c) + '" data-copy-msg="コマンドをコピーしました。ターミナルに貼り付けて使えます。">' + ic('copy') + 'コピー</button></div>';
+  }
   // 説明の本文を、見出し（h3）ごとのまとまりに分けて、2 列に並べる。まとまりは見出しを押すと畳める。
   // 最後のまとまりのあとの注意（note）は、列の下に出す
   function helpCols(body) {
@@ -3501,11 +3543,10 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
       '<div style="display:flex;align-items:center;gap:10px">' + bub('folder', 'var(--p2)') + '<h2 id="ar-h" style="margin-right:auto">リポジトリを追加する</h2><button type="button" class="ibtn" data-close="1" aria-label="閉じる">' + ic('x') + '</button></div>' +
       '<p class="hint" style="margin:0">作っているものを、リポジトリとして共同作業ボードに足します（リーダーになる人が進めます）。</p>' +
       '<ol class="steps3 cmp">' +
-      '<li><div><h3>作業をはじめる</h3><p>リポジトリにするフォルダを AI ツール（Claude Code・Codex など）で開きます。まだなければ、ホームフォルダの「dev」の中に作ります。すでにそのフォルダを開いて作業していれば、' + cnum(2) + ' へ進みます。</p>' +
-        '<div class="s1row">' + stepRow(['フォルダをつくる', 'フォルダを開く', 'フォルダを信頼する', '作業をする']) +
-        FIG_BTN + '</div></div></li>' +
+      '<li><div><h3>作業をはじめる</h3><p>リポジトリにするフォルダを AI ツール（Claude Code・Codex など）で開きます。まだなければ、ホームフォルダの「dev」の中に作ります。すでにそのフォルダを開いて作業していれば、' + cnum(2) + ' へ進みます。はじめての人は、先に' + FIG_BTN + 'を押してください。</p>' +
+        '<div class="s1row">' + stepRow(['フォルダをつくる', 'フォルダを開く', 'フォルダを信頼する', '作業をする']) + '</div></div></li>' +
       '<li><div><h3>GitHub にアップロードし、共同作業キットを導入する</h3><p>' + cnum(1) + ' で開いたフォルダで、' + aiCopyBtn(ask, 'sec inl', 'GitHub にアップロードし、共同作業キットを導入する') +
-        'を押し、コピーした文を AI との会話に貼り付けて送ります。AI が、GitHub へのアップロード、キットの導入、あなたをリーダーとする初期設定を進めます。GitHub へのアップロードには GitHub CLI（gh）を使うので、AI ツールの GitHub プラグインは不要です（gh のインストールやログインの手順も、AI が案内します。自分で入れるときは、<button class="lnk" type="button" data-help="tools">Git と gh の入れ方</button>を見てください）。</p></div></li>' +
+        'を押し、コピーした文を AI との会話に貼り付けて送ります。AI が、GitHub へのアップロード、キットの導入、あなたをリーダーとする初期設定を進めます。GitHub へのアップロードには GitHub CLI（gh）を使うので、AI ツールの GitHub プラグインは不要です（gh のインストールやログインの手順も、AI が案内します。自分で入れるときは、<button class="lnk" type="button" data-help="tools">Git と gh の入れ方</button>と<button class="lnk" type="button" data-help="ghlogin">GitHub へのログイン</button>を見てください）。</p></div></li>' +
       '<li><div><h3>リポジトリへのアクセスを許可する</h3><p>共同作業ボードが、そのリポジトリにアクセスできるようにします。GitHub の画面で GitHub App のインストール先を選び、「Only select repositories」でそのリポジトリを選んで保存します（リポジトリの持ち主か、組織の管理者が操作できます）。</p>' +
         '<div class="fa atr">' + (W && W.installUrl ? '<a class="btn sec sm" href="' + esc(W.installUrl) + '" target="_blank" rel="noopener">' + ic('ext') + 'GitHub で許可する</a>' : '<span class="hint">共同作業ボードを管理している人に、許可を頼んでください。</span>') + '</div></div></li>' +
       '<li><div><h3>メンバーを招待する</h3><p>再読み込みすると、左の一覧にリポジトリが出ます。その画面の「メンバー・招待」から、一緒に作る人を招待します。</p>' +
@@ -4059,6 +4100,7 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
       var fv = t.closest('[data-figs]'), fbox = fv && fv.closest('.mbox');
       if (fbox) {
         fbox.classList.toggle('figs-on', fv.dataset.figs === '1');
+        var fi = fbox.querySelector('.fctabs [data-fig="' + (fv.dataset.figi || 0) + '"]'); if (fi && fv.dataset.figs === '1') fi.click();
         var fn = fbox.querySelector(fv.dataset.figs === '1' ? '.figview [data-figs]' : '[data-figs="1"]'); if (fn) fn.focus();
         return;
       }
