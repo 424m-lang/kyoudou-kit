@@ -200,7 +200,7 @@ test('クッキーと比較の道具', () => {
 test('判断の書き込みは kyoudou コマンドと同じ目印を使う', () => {
   const a = decisionComment('adopt', null, '理由です', 'lead');
   assert.match(a, /^<!-- kyoudou:decision adopt -->\n#### 🧭 リーダーの判断: 採用\n\n理由です\n/);
-  assert.match(a, /<sub>判断: @lead（共同作業ボードから）<\/sub>\n$/);
+  assert.match(a, /<sub>判断: `@lead`（共同作業ボードから）<\/sub>\n$/);
   const c = decisionComment('combine', 12, '', 'lead');
   assert.match(c, /^<!-- kyoudou:decision combine 12 -->\n#### 🧭 リーダーの判断: #12 に統合\n/);
   assert.match(combineFromComment(13, '', 'lead'), /^<!-- kyoudou:decision combine-from 13 -->/);
@@ -582,7 +582,7 @@ test('作業カードの本文は kyoudou card new と同じ形にする', () =>
   assert.match(body, /\n### 理由・背景\n押しにくい\n/);
   assert.match(body, /\n### 完成の目安\n- \[ \] スマホで押せる\n- \[x\] すでに済み\n- \[ \] パソコンも\n/);
   assert.match(body, /\n<!-- kyoudou:scope -->\n### 作業範囲\n- 画面・機能: ログイン画面、ボタン\n- ファイル（予定）: `src\/login\/\*\*`\n/);
-  assert.match(body, /<sub>🌐 共同作業ボード（Web）から @m1 が出したカードです<\/sub>\n$/);
+  assert.match(body, /<sub>🌐 共同作業ボード（Web）から `@m1` が出したカードです<\/sub>\n$/);
   const empty = buildCardBody({ want: 'x', login: 'm1' });
   assert.match(empty, /<!-- kyoudou:areas  -->/);
   assert.match(empty, /- 画面・機能: （未記入）\n- ファイル（予定）: （未記入）/);
@@ -637,7 +637,7 @@ test('作業カードの API: リーダーでないメンバーも出せる', as
   assert.equal(res.status, 200);
   const j = await res.json();
   assert.equal(j.number, 11);
-  assert.match(gh.issues[11].body, /@member1 が出したカード/);
+  assert.match(gh.issues[11].body, /`@member1` が出したカード/);
 });
 
 test('作業カードの API: キットがないリポジトリ・合言葉なしは断る', async () => {
@@ -654,12 +654,35 @@ test('作業カードの API: キットがないリポジトリ・合言葉な�
   assert.ok(!gh.calls.concat(gh2.calls).some((c) => c.url.endsWith('/repos/o/r/issues')));
 });
 
+test('GitHub に書き込む文に、素の @ での呼びかけを入れない（その人にメールが届くため）', () => {
+  // `@名前`（コード）を除いたあとに、@名前 が残っていないこと
+  const bare = (t) => t.replace(/`[^`\n]*`/g, '').match(/@[A-Za-z0-9-]+/g);
+  const texts = {
+    判断: decisionComment('adopt', null, '理由です', 'lead'),
+    統合: combineFromComment(13, '', 'lead'),
+    カード: buildCardBody({ want: 'x', areas: '', files: '', login: 'm1' }),
+    お知らせ: noticeBody({ from: 'lead', owner: 'm1', number: 7, about: 6, message: 'x' }),
+    会議メモ: buildMeetingBody({ date: '2026-12-20', login: 'm1' }),
+    会議メモを直した: buildMeetingBody({ date: '2026-12-20', login: 'm1', edited: true }),
+  };
+  for (const [k, t] of Object.entries(texts)) {
+    assert.match(t, /`@(lead|m1)`/, k + 'に名前は残る');
+    assert.equal(bare(t), null, k);
+  }
+  // パソコンのコマンドと自動マージが GitHub に書く文（printf のひな形）
+  for (const p of ['../../kit/.kyoudou/bin/kyoudou', '../../kit/.github/workflows/kyoudou-auto-merge.yml']) {
+    const src = fs.readFileSync(new URL(p, import.meta.url), 'utf8');
+    const bad = src.split('\n').filter((l) => /printf '.*(<sub>|####)/.test(l) && /(^|[^`])@%s/.test(l));
+    assert.deepEqual(bad, [], p);
+  }
+});
+
 // ---------------------------------------------------------------------
 // 担当者に知らせる
 // ---------------------------------------------------------------------
 test('お知らせの本文: 目印・あて先・関係するカード', () => {
   const b = noticeBody({ from: 'lead', owner: 'm1', number: 7, about: 6, message: '範囲を分けましょう\r\n' });
-  assert.match(b, /^<!-- kyoudou:notice -->\n#### 📣 @lead からのお知らせ\n\n関係する作業カード: #6\n\n範囲を分けましょう\n\n<sub>あて先: `@m1`（作業カード #7 の担当） ・ 送り元: 共同作業ボード（Web）<\/sub>\n$/);
+  assert.match(b, /^<!-- kyoudou:notice -->\n#### 📣 `@lead` からのお知らせ\n\n関係する作業カード: #6\n\n範囲を分けましょう\n\n<sub>あて先: `@m1`（作業カード #7 の担当） ・ 送り元: 共同作業ボード（Web）<\/sub>\n$/);
   const self = noticeBody({ from: 'm1', owner: 'M1', number: 7, about: 7, message: 'x' });
   assert.ok(!self.includes('あて先') && !self.includes('関係する作業カード'), '自分あて・同じカードなら書かない');
 });
@@ -712,7 +735,7 @@ test('会議メモの本文: 決まった形で書き、同じ決まりで読み
   assert.match(body, /\n### 話したこと\n－－－\nメモ\n/);
   assert.match(body, /\n### 決まったこと\n- メールでログイン\n/);
   assert.match(body, /\n### 次までにやること\n- \[ \] 案を作る（担当: m2、期限: 2026-12-20）\n- \[x\] 調べる → #14\n/);
-  assert.match(body, /<sub>📝 会議メモ ・ 共同作業ボード（Web）から @m1 が書きました<\/sub>\n$/);
+  assert.match(body, /<sub>📝 会議メモ ・ 共同作業ボード（Web）から `@m1` が書きました<\/sub>\n$/);
   const { acts } = meetingActionLines(body);
   assert.deepEqual(acts.map((x) => x.act), [
     { text: '案を作る', done: false, assignee: 'm2', due: '2026-12-20', card: null, cardRepo: '' },
@@ -763,7 +786,7 @@ test('会議メモを直す: 開いたあとにほかの人が直していたら
   assert.equal(r.number, 21);
   assert.equal(gh.issues[21].title, '定例（直し）');
   assert.match(gh.issues[21].body, /- \[ \] 料金を調べる → #14\n/); // 作業カードとのつながりは残る
-  assert.match(gh.issues[21].body, /で @m2 が直しました/);
+  assert.match(gh.issues[21].body, /で `@m2` が直しました/);
   await assert.rejects(saveMeeting(client, { owner: 'o', name: 'r', login: 'm2', number: 7, title: 't', date: '2026-12-16' }), /会議メモではありません/);
 });
 
@@ -806,7 +829,7 @@ test('会議のやることを作業カードにする: 参加したリーダー
   assert.deepEqual(adopted.issue.labels.map((l) => l.name), ['作業カード', '採用']);
   assert.match(adopted.message, /担当 @m2・採用）/);
   assert.match(adopted.comments[0], /<!-- kyoudou:decision adopt -->\n<!-- kyoudou:by-meeting #21 -->/);
-  assert.match(adopted.comments[0], /会議に参加したリーダー（@leader1）がカードにしたため/);
+  assert.match(adopted.comments[0], /会議に参加したリーダー（`@leader1`）がカードにしたため/);
   assert.match(adopted.comments[1], /会議に参加したリーダーがカードにしたため、「採用」から始めます/);
 
   for (const settings of [

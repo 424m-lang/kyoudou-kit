@@ -92,8 +92,10 @@ h1,h2,h3,.btn,.nav a,.tabs button,.chip,.seg button,label,.loz,.tag{font-feature
 .av.lg{width:44px;height:44px;font-size:15px}
 .av.sm{width:20px;height:20px;font-size:8.5px}
 .av.w2{font-size:10px;letter-spacing:-.04em}.av.sm.w2{font-size:8px}.av.lg.w2{font-size:15px}
-.avs{display:inline-flex;padding-left:6px}
-.avs .av{margin-left:-6px;box-shadow:0 0 0 2px var(--panel)}
+/* 人が並ぶところ。重ねるとアイコンの 2 文字目が隠れるので、少しあけて並べる */
+.avs{display:inline-flex;flex-wrap:wrap;gap:3px}
+.avn{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 5px;border-radius:999px;background:var(--sunk2);color:var(--ink2);font:700 11px/1 var(--f)}
+.cfoot>.avs{flex:none;flex-wrap:nowrap}.cfoot>.avs,.cfoot>.av{margin-left:auto}
 .hint{font-size:13px;color:var(--mute)}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh)}
 .phd{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -344,7 +346,7 @@ details.ovbar>.qbtn{float:right;margin-top:6px}
 .card h3{font-size:14.5px;font-weight:600;line-height:1.5;margin:0 0 8px;overflow-wrap:anywhere}
 .col[data-st=done] .card h3{color:var(--mute)}
 .ctags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
-.cfoot{display:flex;align-items:center;gap:9px}
+.cfoot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px}
 .cnt{font-size:12.5px;color:var(--mute);display:inline-flex;gap:3px;align-items:center;font-weight:600}
 .cnt svg.i{width:14px;height:14px}
 .recent{display:flex;align-items:center;gap:6px;margin:0 0 8px;padding:5px 9px;background:var(--sunk);border-radius:8px;font-size:12.5px}
@@ -706,6 +708,8 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
 .help-body ul,.help-body ol{margin:0 0 10px;padding-left:1.4em}
 .help-body li{margin:3px 0}
 .help-body h3{font-size:15px;margin:16px 0 6px;display:flex;align-items:center;gap:8px}
+.help-body .cmdl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:5px 0}
+.help-body .cmdl code{flex:1 1 200px;padding:6px 10px;border-radius:8px;font-size:12.5px;line-height:1.5}
 .help-body .note{background:var(--sunk);border-radius:12px;padding:10px 14px;font-size:13.5px;color:var(--ink2)}
 /* 広い画面では、別に開く画面の枠を広げ、1 画面に収める（説明は 2 列、手順は 2 列×2 段）。読む順は、どちらも左の列の上から下、続いて右の列 */
 .mbox.wide{max-width:1080px}
@@ -926,10 +930,11 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
   function avColor(login) { var x = prof(login), k = String(login || '').toLowerCase(); return x && x.color ? x.color : AVC[k] || 'hsl(' + hue(login) + ' 30% 36%)'; }
   // 2 文字の日本語などは、丸に収まるように少し小さくする
   function markCls(t) { return Array.from(t).length > 1 && /[^\x00-\x7f]/.test(t) ? ' w2' : ''; }
-  function avatar(login, cls) {
+  // tip: マウスを乗せたときに出す文（なければ、その人の名前）
+  function avatar(login, cls, tip) {
     login = login || '?';
     var x = prof(login), nm = x && x.name, t = avMark(login);
-    return '<span class="av' + (cls ? ' ' + cls : '') + markCls(t) + '" style="--c:' + avColor(login) + '" title="' + esc(nm ? nm + '（@' + login + '）' : '@' + login) + '" aria-hidden="true">' + esc(t) + '</span>';
+    return '<span class="av' + (cls ? ' ' + cls : '') + markCls(t) + '" style="--c:' + avColor(login) + '" title="' + esc(tip || (nm ? nm + '（@' + login + '）' : '@' + login)) + '" aria-hidden="true">' + esc(t) + '</span>';
   }
   var IC = {
     home: '<path d="M3.5 10.5 12 4l8.5 6.5V19a1 1 0 0 1-1 1H15v-5.5H9V20H4.5a1 1 0 0 1-1-1z"/>',
@@ -1487,6 +1492,14 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
     }).join('') + '</div>';
   }
 
+  // カードに並べる作業者のアイコン。担当 → 自分 → ほかの人（GitHub が返した順）の順に 3 人まで出し、残りは「+2」のように人数で出す
+  function workerStack(c) {
+    if (c.workers.length < 2) return avatar(c.owner);
+    var ws = [c.owner].concat(c.workers.filter(function (w) { return w !== c.owner && isMe(w); }), c.workers.filter(function (w) { return w !== c.owner && !isMe(w); }));
+    var tip = '作業者 ' + ws.length + ' 人: ' + ws.map(function (w, i) { return pn(w) + (i ? '' : '（担当）'); }).join('、');
+    return '<span class="avs" title="' + esc(tip) + '">' + ws.slice(0, 3).map(function (w) { return avatar(w, '', tip); }).join('') +
+      (ws.length > 3 ? '<span class="avn">+' + (ws.length - 3) + '</span>' : '') + '</span>';
+  }
   function cardTile(c) {
     var ov = ACTIVE[c.col] ? overlapsOf(c) : [];
     var last = c.logs[c.logs.length - 1];
@@ -1509,7 +1522,7 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
       (last ? '<div class="recent" title="最後の作業記録">' + ic('log') + '<span class="rt">' + esc(gist(last.body)) + '</span><time>' + esc(ago(last.createdAt)) + '</time></div>' : '') +
       '<div class="cfoot"><span class="key">#' + c.n + '</span>' +
       (c.logs.length ? '<span class="cnt" title="作業記録 ' + c.logs.length + ' 件">' + ic('log') + c.logs.length + '</span>' : '') +
-      cardDue(c) + '<span class="sp"></span>' + (c.workers.length > 1 ? '<span class="avs" title="作業者 ' + c.workers.length + ' 人">' + c.workers.slice(0, 3).map(function (w) { return avatar(w); }).join('') + '</span>' : avatar(c.owner)) + '</div></div>';
+      cardDue(c) + '<span class="sp"></span>' + workerStack(c) + '</div></div>';
   }
   function trow(c, note) {
     return '<div class="trow" data-card="' + esc(c.id) + '" role="button" tabindex="0" aria-label="#' + c.n + ' ' + esc(c.title) + '">' +
@@ -1976,7 +1989,7 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
       '<p class="hint" style="margin:0">「' + esc(R.project) + '」のファイルを自分のパソコンにコピーして、AI ツールで作業できるようにします（ボードの閲覧や、作業カード・会議メモの作成は、ブラウザだけでできます）。</p>' +
       '<ol class="steps3 cmp">' +
       '<li><div><h3>道具を入れて、GitHub にログインする<span class="tag once">パソコンごとに 1 回</span></h3>' +
-        '<p>AI ツール（Claude Code・Codex など）・<a href="https://git-scm.com/downloads" target="_blank" rel="noopener">Git</a>・<a href="https://cli.github.com/" target="_blank" rel="noopener">GitHub CLI（gh）</a>を入れてから、ターミナル（Windows は PowerShell）に、' +
+        '<p>AI ツール（Claude Code・Codex など）・<a href="https://git-scm.com/downloads" target="_blank" rel="noopener">Git</a>・<a href="https://cli.github.com/" target="_blank" rel="noopener">GitHub CLI（gh）</a>を入れてから（<button class="lnk" type="button" data-help="tools">Git と gh の入れ方</button>）、ターミナル（Windows は PowerShell）に、' +
           '<button class="btn sec inl" type="button" data-copy="' + esc(login) + '" data-copy-msg="コマンドをコピーしました。ターミナルに貼り付けて使えます。">' + ic('copy') + 'コマンドをコピー</button>' +
           'でコピーした <code>' + esc(login) + '</code> を貼って Enter を押し、ログインします（パスワードやコードは、自分で入れます）。</p></div></li>' +
       '<li><div><h3>手元にコピーする</h3><p>AI ツールで、ホームフォルダの「dev」フォルダ（なければ作ります）を開いてから、' + aiCopyBtn(clone, 'sec inl', 'このリポジトリを手元にコピーする') +
@@ -2010,8 +2023,8 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
     if (act === 1) return '';
     var noScopeN = R.active.filter(function (c) { return !c.areas.length && !c.files.length; }).length;
     var unsure = 'まだ作業範囲が確定していないカードが ' + noScopeN + ' 枚';
-    return '<div class="ovbar calm">' + ic('search') + '<span>' + (act - noScopeN <= 1 ? unsure + 'あるので、作業を始めるときに確かめます。'
-      : 'いまのところ、重なる作業は見つかっていません。' + (noScopeN ? unsure + 'あり、作業を始めるときに確かめます。' : '')) + '</span></div>';
+    return '<div class="ovbar calm">' + ic('search') + '<span>' + (act - noScopeN <= 1 ? unsure + 'あるので、作業を始めるときに重なりを確かめます。'
+      : 'いまのところ、重なる作業は見つかっていません。' + (noScopeN ? unsure + 'あり、作業を始めるときに重なりを確かめます。' : '')) + '</span></div>';
   }
   function kitNewFor(R) { return !R.error && amLeader(R) && !!R.kitUpdate && !(R.kitPrs || []).length; }
   function kitBar(R) {
@@ -2985,7 +2998,10 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
         '<li>お知らせの中に、あなたのユーザー名（@' + esc(ME || '名前') + '）が書かれたもの</li>' +
         '<li>あなたが担当の作業カードへの、リーダーの判断（採用・保留・見送り・統合）</li></ul>' +
         '<p>ホームの「作業カード」の「お知らせ」に、2 週間分が並びます。左のメニューの「ホーム」の数字は、3 日以内に届いたお知らせと、作業の重なり・コンフリクトを足した数です。</p>' +
-        '<h3>' + bub('notice', 'var(--pt)', 'sm') + 'だれかに知らせたいとき</h3><p>相手の作業カードを開いて、「担当者と、その AI に知らせる」に文章を書いて送ります。相手の作業カードに「お知らせ」として書き込まれます。相手が AI と作業中なら、相手の AI にも届きます（Claude Code には自動で、ほかの AI には、その AI がキットのコマンドを使ったときに届きます）。AI は、お知らせを相手に伝えて、どうするかを相談します。</p>' };
+        '<h3>' + bub('notice', 'var(--pt)', 'sm') + 'だれかに知らせたいとき</h3><p>相手の作業カードを開いて、「担当者と、その AI に知らせる」に文章を書いて送ります。相手の作業カードに「お知らせ」として書き込まれます。相手が AI と作業中なら、相手の AI にも届きます（Claude Code には自動で、ほかの AI には、その AI がキットのコマンドを使ったときに届きます）。AI は、お知らせを相手に伝えて、どうするかを相談します。</p>' +
+        '<h3>' + bub('x', 'var(--mute)', 'sm') + 'GitHub からのメールを止めたいとき</h3><p>GitHub は、カードを出した人や担当の人に、書き込みがあるたびにメールを送ります。お知らせはこのボードと AI にも届くので、メールは止めてもかまいません。GitHub でリポジトリ（' +
+        REPOS.filter(function (R) { return R.url; }).map(function (R) { return '<a href="' + esc(R.url) + '" target="_blank" rel="noopener">' + esc(R.project) + '</a>'; }).join('・') +
+        '）を開き、「Watch」（または「Unwatch」）のボタンから「Ignore」を選ぶと、そのリポジトリのメールと GitHub の通知が、すべて止まります。設定は、リポジトリごとに、本人が 1 回だけします。</p><p>パソコンで AI と作業している人は、AI に「このリポジトリの GitHub のメールをすべて止めてください」と頼むこともできます（キット 0.3.5 から）。</p>' };
     },
     scope: function () {
       return { icon: 'warn', title: '作業範囲が広がったとき', body:
@@ -3022,7 +3038,24 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
         '<li>同じフォルダで、2 つの会話を同時に動かさないでください（ブランチが切り替わり、作業がまざります）。</li></ul>' +
         '<h3>' + bub('spark', 'var(--p2)', 'sm') + 'よく使う頼み方</h3><ul>' + ASKS.map(function (a) { return '<li><b>' + esc(a[1]) + '</b>: 「' + esc(a[2]) + '」</li>'; }).join('') + '</ul>' +
         '<p>「AI に頼む文をコピー」のボタンを押すと、その文がコピーされます（マウスを乗せると、コピーされる文が見えます）。AI との会話に貼り付けて、続きを書き足して使えます。</p>' +
-        '<div class="note">パソコンの準備（Git と GitHub CLI、AI ツールのインストール）が済んでいない人は、<a href="' + esc(KIT_URL) + '/blob/main/docs/guide-member.md#1-参加の準備" target="_blank" rel="noopener">メンバー向けの手引きの「参加の準備」</a>を見てください。ボードの閲覧や、作業カード・会議メモの作成は、ブラウザだけでできます。</div>' };
+        '<div class="note">パソコンの準備（Git と GitHub CLI、AI ツールのインストール）が済んでいない人は、<a href="' + esc(KIT_URL) + '/blob/main/docs/guide-member.md#1-参加の準備" target="_blank" rel="noopener">メンバー向けの手引きの「参加の準備」</a>と、<button class="lnk" type="button" data-help="tools">Git と gh の入れ方</button>を見てください。ボードの閲覧や、作業カード・会議メモの作成は、ブラウザだけでできます。</div>' };
+    },
+    // Git と gh の入れ方とログインのしかた（docs/guide-member.md の「Git と GitHub CLI（gh）の入れ方」と同じ内容）
+    tools: function () {
+      function cmd(c) {
+        return '<div class="cmdl"><code>' + esc(c) + '</code><button class="btn sec sm" type="button" data-copy="' + esc(c) + '" data-copy-msg="コマンドをコピーしました。ターミナルに貼り付けて使えます。">' + ic('copy') + 'コピー</button></div>';
+      }
+      return { icon: 'pc', title: 'Git と GitHub CLI（gh）の入れ方', body:
+        '<p>Git は変更を記録する道具、GitHub CLI（gh）は GitHub とやりとりする道具です。パソコンごとに 1 回だけ入れます（ふだんは AI が使います）。</p>' +
+        '<h3>' + bub('pc', 'var(--p2)', 'sm') + 'Windows に入れる</h3><p>スタートメニューで「PowerShell」を探して開き、次の 2 つを 1 つずつ貼り付けて Enter を押します。変更を許可するかを聞かれたら「はい」を選びます。</p>' +
+        cmd('winget install --id Git.Git -e --source winget') + cmd('winget install --id GitHub.cli -e --source winget') +
+        '<p>うまくいかないときは、<a href="https://git-scm.com/download/win" target="_blank" rel="noopener">Git</a> と <a href="https://cli.github.com/" target="_blank" rel="noopener">gh</a> のサイトからダウンロードして入れます（設定は最初のままで進めます）。</p>' +
+        '<h3>' + bub('pc', 'var(--p2)', 'sm') + 'Mac に入れる</h3><p><a href="https://brew.sh/" target="_blank" rel="noopener">Homebrew</a> を入れてから、「ターミナル」に貼り付けて Enter を押します。</p>' + cmd('brew install git gh') +
+        '<h3>' + bub('check', 'var(--ok)', 'sm') + '入ったか確かめる</h3><p>ターミナルと AI ツールを、いったんすべて閉じて開き直します。次の 2 つを入力し、どちらも番号が出れば入っています。</p>' + cmd('git --version') + cmd('gh --version') +
+        '<h3>' + bub('members', 'var(--pt)', 'sm') + 'GitHub にログインする</h3>' + cmd('gh auth login -s notifications') +
+        '<ol><li>上下の矢印キーと Enter で、「GitHub.com」「HTTPS」「Login with a web browser」を選びます。「(Y/n)」と出る質問は、そのまま Enter を押します。</li>' +
+        '<li>画面に出るコードを控えて Enter を押し、開いたブラウザでコードを入れて承認します。</li></ol>' +
+        '<div class="note">パスワードやコードは、AI には渡さず、自分で入力してください。<code>-s notifications</code> は、キットが GitHub からのメールを減らすための権限です。</div>' };
     },
     newcard: function () {
       return { icon: 'bulb', title: '作業カードの書き方', body:
@@ -3472,7 +3505,7 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
         '<div class="s1row">' + stepRow(['フォルダをつくる', 'フォルダを開く', 'フォルダを信頼する', '作業をする']) +
         FIG_BTN + '</div></div></li>' +
       '<li><div><h3>GitHub にアップロードし、共同作業キットを導入する</h3><p>' + cnum(1) + ' で開いたフォルダで、' + aiCopyBtn(ask, 'sec inl', 'GitHub にアップロードし、共同作業キットを導入する') +
-        'を押し、コピーした文を AI との会話に貼り付けて送ります。AI が、GitHub へのアップロード、キットの導入、あなたをリーダーとする初期設定を進めます。GitHub へのアップロードには GitHub CLI（gh）を使うので、AI ツールの GitHub プラグインは不要です（gh のインストールやログインの手順も、AI が案内します）。</p></div></li>' +
+        'を押し、コピーした文を AI との会話に貼り付けて送ります。AI が、GitHub へのアップロード、キットの導入、あなたをリーダーとする初期設定を進めます。GitHub へのアップロードには GitHub CLI（gh）を使うので、AI ツールの GitHub プラグインは不要です（gh のインストールやログインの手順も、AI が案内します。自分で入れるときは、<button class="lnk" type="button" data-help="tools">Git と gh の入れ方</button>を見てください）。</p></div></li>' +
       '<li><div><h3>リポジトリへのアクセスを許可する</h3><p>共同作業ボードが、そのリポジトリにアクセスできるようにします。GitHub の画面で GitHub App のインストール先を選び、「Only select repositories」でそのリポジトリを選んで保存します（リポジトリの持ち主か、組織の管理者が操作できます）。</p>' +
         '<div class="fa atr">' + (W && W.installUrl ? '<a class="btn sec sm" href="' + esc(W.installUrl) + '" target="_blank" rel="noopener">' + ic('ext') + 'GitHub で許可する</a>' : '<span class="hint">共同作業ボードを管理している人に、許可を頼んでください。</span>') + '</div></div></li>' +
       '<li><div><h3>メンバーを招待する</h3><p>再読み込みすると、左の一覧にリポジトリが出ます。その画面の「メンバー・招待」から、一緒に作る人を招待します。</p>' +

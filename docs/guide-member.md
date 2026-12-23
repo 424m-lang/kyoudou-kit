@@ -14,11 +14,10 @@
 2. **招待を承認する**
    GitHub から届くメールの案内に従って、招待を承認します。
 3. **道具を入れる**
-   - Git（Windows は [Git for Windows](https://git-scm.com/download/win)。設定はすべて最初のままで「Next」でかまいません）
-   - GitHub CLI（gh）: [cli.github.com](https://cli.github.com/)
+   - Git と GitHub CLI（gh）: 下の「[Git と GitHub CLI（gh）の入れ方](#git-と-github-cligh-の入れ方)」
    - AI ツール（Claude Code、Cursor など。リーダーに何を使うか確かめてください）
 4. **GitHub にログインする**
-   ターミナル（Windows なら PowerShell）を開いて `gh auth login -s notifications` と入力し、画面の案内に従います。
+   ターミナル（Windows なら PowerShell）を開いて `gh auth login -s notifications` と入力し、画面の案内に従います（質問への答え方も、下の「Git と GitHub CLI（gh）の入れ方」にあります）。
    パスワードやワンタイムコードは、AI には渡さず、ご自身で入力してください。
    `-s notifications` は、キットが GitHub からのメールを減らすための権限です（下の「GitHub からのメール」）。すでにログインしている人は、`gh auth refresh -h github.com -s notifications` で足せます。
 5. **リポジトリを手元にコピーする（クローン）**
@@ -41,6 +40,58 @@
    - 秘密の値（API キーなど）は、要る人だけが、リーダーから個別に受け取ります。届いたら、AI の案内に従って、メモ帳などで設定ファイルを開き、いちばん下に貼り付けます（AI との会話に貼る必要はありません）。
    - この準備は、AI と会話を始めたときに自動で確かめます。直さないと動かないものがあれば、AI が先に伝えます。
    - リポジトリの README に準備の説明があれば、AI がそれも読みます。
+
+### Git と GitHub CLI（gh）の入れ方
+
+Git は変更を記録する道具、GitHub CLI（gh）は GitHub とやりとりする道具です。パソコンごとに、はじめに 1 回だけ入れます。入れたあとは、AI が使います。
+
+**Windows**
+
+1. スタートメニューで「PowerShell」を探して開きます。
+2. 次の 2 つを、1 つずつ貼り付けて Enter を押します。変更を許可するかを聞かれたら「はい」を選びます。
+
+   ```powershell
+   winget install --id Git.Git -e --source winget
+   ```
+
+   ```powershell
+   winget install --id GitHub.cli -e --source winget
+   ```
+
+うまくいかないときは、[Git for Windows](https://git-scm.com/download/win) と [GitHub CLI](https://cli.github.com/) のサイトからダウンロードして入れます（設定はすべて最初のままで「Next」でかまいません）。
+
+**Mac**
+
+[Homebrew](https://brew.sh/) を入れてから、「ターミナル」に次を貼り付けて Enter を押します。
+
+```bash
+brew install git gh
+```
+
+**入ったか確かめる**
+
+ターミナルと AI ツールを、いったんすべて閉じて開き直します（開いたままだと、入れた道具が見つからないことがあります）。`git --version` と `gh --version` を入力し、どちらも番号が出れば入っています。
+
+**GitHub にログインする**
+
+1. ターミナル（Windows は PowerShell）に、次を貼り付けて Enter を押します。
+
+   ```powershell
+   gh auth login -s notifications
+   ```
+
+2. 英語の質問に答えます（上下の矢印キーで選んで Enter。「(Y/n)」と出る質問は、そのまま Enter）。
+
+   | 質問 | 選ぶもの |
+   |---|---|
+   | Where do you use GitHub? | GitHub.com |
+   | What is your preferred protocol for Git operations on this host? | HTTPS |
+   | Authenticate Git with your GitHub credentials? | Yes（そのまま Enter） |
+   | How would you like to authenticate GitHub CLI? | Login with a web browser |
+
+3. 画面に出るコード（one-time code）を控えて Enter を押すと、ブラウザが開きます。GitHub にログインし、コードを入れて承認します。
+
+パスワードやコードは、AI には渡さず、ご自身で入力してください。
 
 ---
 
@@ -169,19 +220,22 @@ Web 版のボードでは、作業カードの詳しい画面の「担当者と�
 
 ### GitHub からのメール
 
-GitHub は、カードやプルリクエストに書き込んだ人・担当の人に、そのあとの書き込みのたびにメールを送ります。キットのお知らせは AI とボードに届くので、**キットは、既定でメールをできるだけ減らします。** キットで書き込んだあと（カードを出す・作業を始める・記録する・プルリクエストを出す・知らせる など）に、そのカードやプルリクエストの、あなたの「購読」を外します。Web 版のボードで書き込んだ分は、次に AI と会話を始めたときに、まとめて外します。お知らせのあて先も、メールにならない書き方（`` `@名前` ``）にしています。
+GitHub は、カードやプルリクエストに書き込んだ人・担当の人に、そのあとの書き込みのたびにメールを送ります。キットのお知らせは AI とボードに届くので、**キットは、既定でメールをできるだけ減らします。** キットで書き込んだあと（カードを出す・作業を始める・記録する・プルリクエストを出す・知らせる など）に、そのカードやプルリクエストの、あなたの「購読」を外します。Web 版のボードで書き込んだ分は、次に AI と会話を始めたときに、まとめて外します。書き込みの中の人の名前も、メールにならない書き方（`` `@名前` ``）にしています。
 
 - 購読を外すには、gh に「通知」の権限が一度だけ要ります。足していないと、AI が `gh auth refresh -h github.com -s notifications` の実行を勧めます。表示されるコードを、ブラウザで入れて承認してください。
 - 減らしたあとも届くメール: 担当に割り当てられたとき（1 通）、リポジトリへの招待、自分の変更で動いた GitHub Actions が失敗したとき。
 
+**メールをすべて止めたい人**は、AI に「このリポジトリの GitHub のメールをすべて止めてください」と頼みます（`mail stop`）。GitHub の設定が「Ignore」になり、担当になったときのメールと、GitHub の画面の通知も止まります。ボードと AI へのお知らせは、これまでどおり届きます。そのリポジトリで最初に作業を始めるときに、AI が一度だけ、止めるかを聞きます（了承なしに止めることはありません）。元に戻すときは「GitHub のメールを元に戻してください」（`mail off`）です。
+
 **メールが欲しい人**は、AI に「GitHub のメールを受け取りたいです」と頼みます（`mail on`。このパソコンのこのリポジトリだけ）。キットは購読を外さなくなり、自分が担当の開いているカードと、自分のプルリクエストの購読を戻します。すべての書き込みを受け取りたいときは、GitHub でリポジトリを開き、右上の「Watch」→「All Activity」を選びます。元に戻すときは「GitHub のメールを減らしてください」（`mail off`）です。
 
-それでも多いと感じたら、次の設定もできます。
+それでも多いと感じたら、次の設定もできます。Web 版のボードだけを使っている人は、AI から設定できないので、1 をおすすめします。
 
-1. **リポジトリのウォッチを外す**: リポジトリを Watch していると、すべての書き込みが届くことがあります。GitHub でリポジトリを開き、右上の「Unwatch」を押して、「Participating and @mentions」を選びます。ウォッチしているリポジトリの一覧は https://github.com/watching で見られます。
-2. **自動マージの bot のメールだけを分ける**: Gmail なら、検索欄に `from:(github-actions)` と入れて、bot のメールだけが出ることを確かめてから、「フィルタを作成」→「受信トレイをスキップ」と「ラベルを付ける」を選びます。
-3. **GitHub Actions のメールを止める**: GitHub の右上のアイコン → Settings → Notifications の「System」の「Actions」で、「Email」を外します。
-4. **GitHub のメールをすべて止める**: 同じ画面の「Participating, @mentions and custom」の「Notify me」で、「Email」を外します（「on GitHub」は残します）。ほかのリポジトリのメールも止まります。
+1. **このリポジトリのメールをすべて止める**: GitHub でリポジトリを開き、右上の「Watch」（または「Unwatch」）から「Ignore」を選びます。そのリポジトリのメールと、GitHub の画面の通知が、すべて止まります（ボードと AI へのお知らせは、これまでどおり届きます）。戻すときは、同じところで「Participating and @mentions」を選びます。
+2. **リポジトリのウォッチを外す**: リポジトリを Watch していると、すべての書き込みが届くことがあります。GitHub でリポジトリを開き、右上の「Unwatch」を押して、「Participating and @mentions」を選びます。ウォッチしているリポジトリの一覧は https://github.com/watching で見られます。
+3. **自動マージの bot のメールだけを分ける**: Gmail なら、検索欄に `from:(github-actions)` と入れて、bot のメールだけが出ることを確かめてから、「フィルタを作成」→「受信トレイをスキップ」と「ラベルを付ける」を選びます。
+4. **GitHub Actions のメールを止める**: GitHub の右上のアイコン → Settings → Notifications の「System」の「Actions」で、「Email」を外します。
+5. **GitHub のメールをすべて止める**: 同じ画面の「Participating, @mentions and custom」の「Notify me」で、「Email」を外します（「on GitHub」は残します）。ほかのリポジトリのメールも止まります。
 
 ---
 

@@ -42,16 +42,18 @@ export function looksSecret(text) {
   return SECRET_RE.test(String(text || ''));
 }
 
+// GitHub に書き込む文では、人の名前は `@名前` の形（コード）で書く。素の @ は GitHub の呼びかけになり、その人が購読扱いになってメールが届くため
+// （ボードと AI は、この形でも同じ名前として読む）
 export function decisionComment(act, into, reason, login) {
   let s = `<!-- kyoudou:decision ${act}${act === 'combine' ? ' ' + into : ''} -->\n#### 🧭 リーダーの判断: ${ACTS[act].head(into)}\n\n`;
   if (reason) s += reason + '\n';
-  return s + `\n<sub>判断: @${login}（共同作業ボードから）</sub>\n`;
+  return s + `\n<sub>判断: \`@${login}\`（共同作業ボードから）</sub>\n`;
 }
 
 export function combineFromComment(from, reason, login) {
   let s = `<!-- kyoudou:decision combine-from ${from} -->\n#### 🧭 リーダーの判断: #${from} の案をこのカードに統合\n\n`;
   if (reason) s += reason + '\n';
-  return s + `\n<sub>判断: @${login}（共同作業ボードから）</sub>\n`;
+  return s + `\n<sub>判断: \`@${login}\`（共同作業ボードから）</sub>\n`;
 }
 
 const LOGIN_RE = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/;
@@ -193,7 +195,7 @@ export function buildCardBody({ want, why, done, areas, files, login, due = '', 
   s += '\n<!-- kyoudou:scope -->\n### 作業範囲\n';
   s += `- 画面・機能: ${listHuman(a)}\n`;
   s += `- ファイル（予定）: ${listCode(f)}\n`;
-  s += `\n---\n<sub>🌐 共同作業ボード（Web）から @${login} が出したカードです</sub>\n`;
+  s += `\n---\n<sub>🌐 共同作業ボード（Web）から \`@${login}\` が出したカードです</sub>\n`;
   return s;
 }
 
@@ -252,7 +254,7 @@ export async function createCard(client, { owner, name, title, want, why, done, 
 // 相手の AI は、お知らせ箱（kyoudou inbox）でこれを受け取る
 // ---------------------------------------------------------------------
 export function noticeBody({ from, owner, number, about, message, via = '共同作業ボード（Web）' }) {
-  let s = `<!-- kyoudou:notice -->\n#### 📣 @${from} からのお知らせ\n\n`;
+  let s = `<!-- kyoudou:notice -->\n#### 📣 \`@${from}\` からのお知らせ\n\n`;
   if (about && about !== number) s += `関係する作業カード: #${about}\n\n`;
   s += cleanText(message) + '\n\n';
   s += owner && owner.toLowerCase() !== String(from).toLowerCase()
@@ -465,7 +467,7 @@ export function buildMeetingBody({ date, attendees = [], agenda, notes, decision
   s += `### 話したこと\n${freeText(notes) || '（なし）'}\n\n`;
   s += `### 決まったこと\n${decisions.length ? decisions.map((d) => '- ' + d).join('\n') : '（なし）'}\n\n`;
   s += `### 次までにやること\n${actions.length ? actions.map(actLine).join('\n') : '（なし）'}\n`;
-  s += `\n---\n<sub>📝 会議メモ ・ ${via}${edited ? 'で @' + login + ' が直しました' : 'から @' + login + ' が書きました'}</sub>\n`;
+  s += `\n---\n<sub>📝 会議メモ ・ ${via}${edited ? 'で `@' + login + '` が直しました' : 'から `@' + login + '` が書きました'}</sub>\n`;
   return s;
 }
 
@@ -621,7 +623,7 @@ export async function meetingToCard(client, { owner, name, login, meeting, index
     await client.rest('POST', `${target}/issues/${num}/comments`, {
       body: `<!-- kyoudou:decision adopt -->\n<!-- kyoudou:by-meeting ${meetRef} -->\n#### 🧭 採用から始めます（会議で決まったやること）\n\n` +
         `会議メモ ${meetRef}「${oneLine(issue.title)}」${meetDate ? '（' + jpDate(meetDate) + '）' : ''}で決まった「次までにやること」です。` +
-        `会議に参加したリーダー（@${login}）がカードにしたため、「採用」から始めます。\n`,
+        `会議に参加したリーダー（\`@${login}\`）がカードにしたため、「採用」から始めます。\n`,
     }).catch(() => {
       made.note = [made.note, '採用済みですが、採用の記録を書き込めませんでした。'].filter(Boolean).join(' ');
     });

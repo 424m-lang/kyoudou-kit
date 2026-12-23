@@ -216,13 +216,15 @@ is_dirty() { [ -n "$(git status --porcelain 2>/dev/null)" ]; }
 # GitHub からのメールを減らす（既定）
 # GitHub は、書き込んだ人・担当の人を、そのカードやプルリクエストの「購読」に入れ、あとの書き込みのたびに
 # メールを送る。キットのお知らせは AI とボードに届くので、キットが書き込んだあとは、自分の購読を外す。
-# メールが欲しい人は `mail on`（このパソコンのこのリポジトリだけ）。
+# 人の名前は、素の @ ではなく `@名前` の形で書く（素の @ は GitHub の呼びかけになり、その人にメールが届くため）。
+# メールが欲しい人は `mail on`（このパソコンのこのリポジトリだけ）。すべて止めたい人は `mail stop`（GitHub の「Ignore」）。
 # 購読を外すには、gh に notifications の権限が要る（gh auth refresh -h github.com -s notifications で一度だけ足す）
 # ---------------------------------------------------------------------
 mail_mode() { local f; f="$(ky_state)/mail"; if [ -f "$f" ]; then tr -d ' \r\n' < "$f"; else printf 'off'; fi; }
 
 # 権限が足りないことを覚えておき、案内は 1 日に 1 回だけ出す
 quiet_noscope() {
+  [ "$(mail_mode)" = "stop" ] && return 0   # すべて止めている人には、案内は要らない
   local f; f="$(ky_state)/quiet-noscope"
   [ "$(cat "$f" 2>/dev/null)" = "$(date +%Y-%m-%d)" ] && return 0
   date +%Y-%m-%d > "$f"
@@ -275,6 +277,73 @@ quiet_sweep_now() {
   out="$(quiet_ids $ids)"
   [ "$out" = "noscope" ] && date +%Y-%m-%d > "$(ky_state)/quiet-noscope"
   return 0
+}
+
+# --- リポジトリのメールをすべて止める（GitHub の「Watch」の「Ignore」）---
+# 担当になったときのメールや GitHub の画面の通知まで止まり、本人の GitHub の設定が変わるので、
+# 勝手には変えない。最初の作業のときに一度だけ聞き、本人が了承したら mail stop で止める。
+# 答えと、止める前の設定は、git worktree で分けた作業フォルダでも同じになるところに置く
+mail_shared() { local d; d="$(git rev-parse --git-common-dir)/kyoudou"; mkdir -p "$d"; printf '%s' "$d"; }
+mail_answered() { : > "$(mail_shared)/mail-answered"; }
+
+# いまの GitHub の設定: ignored（すべて止めている）／ watching（すべて受け取る）／ none（既定）／ unknown（確かめられない）
+repo_sub() {
+  local out
+  if out="$(gh api "repos/$REPO/subscription" --jq 'if .ignored then "ignored" elif .subscribed then "watching" else "none" end' 2>&1)"; then
+    printf '%s' "${out//$'\r'/}"; return 0
+  fi
+  case "$out" in *"HTTP 404"*) printf 'none' ;; *) printf 'unknown' ;; esac
+}
+
+mail_change_failed() {
+  has_notify_scope || die "GitHub の設定を変えられませんでした。gh に「通知」の権限を一度だけ足してから（gh auth refresh -h github.com -s notifications 。表示されるコードを、ブラウザで入れて承認します）、もう一度実行してください。"
+  die "GitHub の設定を変えられませんでした（ネットにつながっているか確認してください）。GitHub でリポジトリを開き、「Watch」（または「Unwatch」）のボタンからも変えられます。"
+}
+
+mail_stop() {
+  local cur out was; was="$(mail_shared)/mail-was-watching"
+  cur="$(repo_sub)"
+  if [ "$cur" != "ignored" ]; then
+    out="$(gh api -X PUT "repos/$REPO/subscription" -F subscribed=false -F ignored=true --jq .ignored 2>/dev/null)" || out=""
+    [ "${out//$'\r'/}" = "true" ] || mail_change_failed
+    if [ "$cur" = "watching" ]; then : > "$was"; else rm -f "$was"; fi
+  fi
+  printf 'stop' > "$(ky_state)/mail"; mail_answered
+  say "🔕 $REPO の GitHub からのメールを、すべて止めました（GitHub の「Ignore」。どのパソコンでも同じです）。"
+  say "   GitHub の画面の通知も止まります。キットのお知らせは、これまでどおり AI とボードに届きます。"
+  say "   元に戻すときは mail off です。"
+}
+
+# 「Ignore」にしていたら、止める前の設定に戻す
+mail_resume() {
+  local cur out was; was="$(mail_shared)/mail-was-watching"
+  cur="$(repo_sub)"
+  if [ "$cur" = "unknown" ] && [ "$(mail_mode)" = "stop" ]; then mail_change_failed; fi
+  [ "$cur" = "ignored" ] || return 0
+  if [ -f "$was" ]; then
+    out="$(gh api -X PUT "repos/$REPO/subscription" -F subscribed=true -F ignored=false --jq .subscribed 2>/dev/null)" || out=""
+    [ "${out//$'\r'/}" = "true" ] || mail_change_failed
+  else
+    gh api -X DELETE "repos/$REPO/subscription" >/dev/null 2>&1 || mail_change_failed
+  fi
+  rm -f "$was"
+  say "🔔 $REPO の「Ignore」を外し、止める前の設定に戻しました。"
+}
+
+# 最初の作業のときに一度だけ、メールをすべて止めるかをユーザーに聞くよう、AI に頼む。
+# 答えた人・自分で設定した人・すでに止めている人には出さない
+mail_ask() {
+  local d; d="$(mail_shared)"
+  [ -f "$d/mail-answered" ] && return 0
+  [ -f "$(ky_state)/mail" ] && { mail_answered; return 0; }
+  case "$(repo_sub)" in
+    ignored) mail_answered; return 0 ;;
+    unknown) return 0 ;;
+  esac
+  say ""
+  say "🔕 まだ聞いていないこと（一度だけ）: GitHub からのメールをすべて止めるか"
+  say "   ユーザーに次のように聞いてください:「このリポジトリの GitHub のメールをすべて止めますか？ お知らせは、ボードと AI との会話に届きます。担当になったときのメールと、GitHub の画面の通知も止まります。あとで元に戻せます。」"
+  say "   はい → mail stop ／ いいえ・返事がない → mail keep（今までどおり、減らすだけ）。了承なしに mail stop を実行しないでください。答えを待つ間も、作業は進めてかまいません。"
 }
 
 # gh に notifications の権限があるか（gh auth status の表示から読む）
@@ -717,7 +786,7 @@ $info
 EOF
     tmp="$(new_tmp)"
     {
-      printf '<!-- kyoudou:notice -->\n#### 📣 @%s からのお知らせ\n\n' "$ME"
+      printf '<!-- kyoudou:notice -->\n#### 📣 `@%s` からのお知らせ\n\n' "$ME"
       [ -n "$about" ] && [ "$about" != "$n" ] && printf '関係する作業カード: #%s\n\n' "$about"
       cat "$src"
       if [ -n "$owner" ] && [ "$owner" != "$ME" ]; then
@@ -1099,6 +1168,7 @@ EOF
   fi
   quiet_thread "$n"
   prep_notes
+  mail_ask
 }
 
 cmd_save() {
@@ -1199,7 +1269,7 @@ cmd_log() {
   {
     printf '<!-- kyoudou:log -->\n#### 🤖 作業記録（AIとの対話の要約）\n\n'
     cat "$src"
-    printf '\n\n<sub>記録: @%s ・ AI: %s ・ ブランチ: `%s` ・ コミット: `%s`</sub>\n' "$ME" "$tool" "${b:-?}" "${h:-なし}"
+    printf '\n\n<sub>記録: `@%s` ・ AI: %s ・ ブランチ: `%s` ・ コミット: `%s`</sub>\n' "$ME" "$tool" "${b:-?}" "${h:-なし}"
   } > "$tmp"
   url="$(ghq issue comment "$n" -R "$REPO" --body-file "$tmp")" \
     || die "作業カード #$n に記録できませんでした。"
@@ -1458,7 +1528,7 @@ cmd_decide() {
   {
     printf '<!-- kyoudou:decision %s%s -->\n#### 🧭 リーダーの判断: %s\n\n' "$act" "${into:+ $into}" "$head"
     if [ -n "$src" ]; then cat "$src"; printf '\n'; fi
-    printf '\n<sub>判断: @%s</sub>\n' "$ME"
+    printf '\n<sub>判断: `@%s`</sub>\n' "$ME"
   } > "$tmp"
   gh issue comment "$n" -R "$REPO" --body-file "$tmp" >/dev/null || warn "判断の理由を書き込めませんでした。"
   case "$act" in
@@ -1472,7 +1542,7 @@ cmd_decide() {
     {
       printf '<!-- kyoudou:decision combine-from %s -->\n#### 🧭 リーダーの判断: #%s の案をこのカードに統合\n\n' "$n" "$n"
       if [ -n "$src" ]; then cat "$src"; printf '\n'; fi
-      printf '\n<sub>判断: @%s</sub>\n' "$ME"
+      printf '\n<sub>判断: `@%s`</sub>\n' "$ME"
     } > "$tmp2"
     gh issue comment "$into" -R "$REPO" --body-file "$tmp2" >/dev/null || warn "統合先 #$into に書き込めませんでした。"
   fi
@@ -1647,7 +1717,7 @@ build_meeting_body() { # $1=日付 $2=参加者(a | b) $3=本文ファイル $4=
   printf '<!-- kyoudou:meeting v1 -->\n<!-- kyoudou:date %s -->\n<!-- kyoudou:attendees %s -->\n\n' "$1" "$2"
   printf '**日付**: %s ／ **参加**: %s\n\n' "$(jp_date "$1")" "$(list_human "$2")"
   meeting_clean_body "$3"
-  printf '\n---\n<sub>📝 会議メモ ・ %s で @%s が%s</sub>\n' "${KY_TOOL:-kyoudou}" "$ME" "$4"
+  printf '\n---\n<sub>📝 会議メモ ・ %s で `@%s` が%s</sub>\n' "${KY_TOOL:-kyoudou}" "$ME" "$4"
 }
 
 meeting_num_arg() {
@@ -1805,7 +1875,7 @@ EOF
   num="${url##*/}"
   if [ "$dl" = "$L_ADOPT" ]; then
     tmp="$(new_tmp)"
-    printf '<!-- kyoudou:decision adopt -->\n<!-- kyoudou:by-meeting #%s -->\n#### 🧭 採用から始めます（会議で決まったやること）\n\n会議メモ #%s「%s」（%s）のやることを、会議に参加したリーダー（@%s）がカードにしたため、「採用」から始めます。\n' \
+    printf '<!-- kyoudou:decision adopt -->\n<!-- kyoudou:by-meeting #%s -->\n#### 🧭 採用から始めます（会議で決まったやること）\n\n会議メモ #%s「%s」（%s）のやることを、会議に参加したリーダー（`@%s`）がカードにしたため、「採用」から始めます。\n' \
       "$n" "$n" "$mtitle" "$(jp_date "$mdate")" "$ME" > "$tmp"
     gh issue comment "$num" -R "$REPO" --body-file "$tmp" >/dev/null 2>&1 || warn "作業カード #$num に、採用の記録を書き込めませんでした。"
     say "✅ 会議 #$n のやること「$text」を、作業カード #$num にしました（担当 @$who・採用）: $url"
@@ -2457,11 +2527,17 @@ cmd_check() {
   say "   このあと中身を変えなければ、save でコミットして、send でプルリクエストを出せます。"
 }
 
-# GitHub からのメール。off（既定）: キットが書き込んだあと、自分の購読を外す。on: 外さない
+# GitHub からのメール。off（既定）: キットが書き込んだあと、自分の購読を外す。on: 外さない。
+# stop: リポジトリのメールをすべて止める（GitHub の「Ignore」）。keep: 聞かれて「止めない」と答えた（今の設定のまま）
 cmd_mail() {
   local m="${1:-status}" q ids sd
-  case "$m" in on|off|status) ;; *) die "mail on（GitHub からのメールを受け取る）か mail off（減らす。既定）を指定してください。" ;; esac
-  need_gh; load_me
+  case "$m" in on|off|stop|keep|status) ;; *) die "mail on（GitHub からのメールを受け取る）・mail off（減らす。既定）・mail stop（すべて止める）のどれかを指定してください。" ;; esac
+  need_gh
+  case "$m" in
+    stop) mail_stop; return 0 ;;
+    keep) mail_answered; say "📭 GitHub からのメールは、今の設定のままにします（すべて止めたくなったら mail stop）。"; return 0 ;;
+    on|off) load_me; mail_resume; mail_answered ;;
+  esac
   sd="$(ky_state)"
   if [ "$m" = "on" ]; then
     printf 'on' > "$sd/mail"
@@ -2481,11 +2557,13 @@ cmd_mail() {
   fi
   if [ "$m" = "off" ]; then
     rm -f "$sd/mail" "$sd/quiet-sweep" "$sd/quiet-noscope"
-    say "📭 このリポジトリで、GitHub からのメールを減らす設定にしました（既定）。"
+    say "📭 このリポジトリで、GitHub からのメールを減らす設定にしました（既定）。すべて止めるときは mail stop です。"
     say "   キットが書き込んだあとは、自分の購読を外します。キットのお知らせは、AI とボードに届きます。"
     quiet_sweep
   fi
-  if [ "$(mail_mode)" = "on" ]; then
+  if [ "$(repo_sub)" = "ignored" ]; then
+    say "🔕 GitHub からのメール: すべて止めている（GitHub の「Ignore」。mail off で戻せます）"
+  elif [ "$(mail_mode)" = "on" ]; then
     say "📬 GitHub からのメール: 受け取る（mail off で減らせます）"
   else
     say "📭 GitHub からのメール: 減らす（既定。mail on で受け取れます）"
@@ -2531,7 +2609,9 @@ EOF
     [ -n "$(cfg check_command "")" ] && say "・プルリクエストを出す前の確認: $(cfg check_command "")（check で実行します）"
   fi
   if command -v gh >/dev/null 2>&1 && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    if [ "$(mail_mode)" = "on" ]; then
+    if REPO="$(ky_repo 2>/dev/null)" && [ "$(repo_sub)" = "ignored" ]; then
+      _ok "GitHub からのメール: すべて止めている（GitHub の「Ignore」。mail off で戻せます）"
+    elif [ "$(mail_mode)" = "on" ]; then
       say "・GitHub からのメール: 受け取る（mail off で減らせます）"
     elif has_notify_scope; then
       _ok "GitHub からのメール: 減らす（既定。mail on で受け取れます）"
@@ -2587,6 +2667,7 @@ hook_session_start() {
   fi
   REPO="$(ky_repo 2>/dev/null)" || exit 0
   OWNER="${REPO%%/*}"; NAME="${REPO#*/}"
+  quiet_sweep
   say "以下は、このセッションを始めた時点のメンバーの作業状況です。ユーザーが新しく何かを作りたい・直したいと言ったら、コードを書く前に、下の作業と重ならないか確かめてください。"
   say ""
   status_text status 2>/dev/null || say "（メンバーの作業状況を取得できませんでした。オフラインの可能性があります。必要になったら status を実行してください）"
@@ -2743,7 +2824,8 @@ cmd_help() {
 
 ■ その他
   doctor   準備ができているか点検する      whoami   自分の GitHub ユーザー名と役割
-  mail [on|off]  GitHub からのメール（既定は off: キットが書き込んだあと、自分の購読を外して減らす）
+  mail [on|off|stop]  GitHub からのメール（既定は off: キットが書き込んだあと、自分の購読を外して減らす。
+                       stop: このリポジトリのメールをすべて止める = GitHub の「Ignore」。mail off で戻す）
   version  キットの版
 
 長い文章は --file で渡します。下書きは .kyoudou/tmp/ に置くと共有されません。

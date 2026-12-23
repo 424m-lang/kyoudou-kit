@@ -142,7 +142,7 @@ AI が使うコマンドです。人が直接使ってもかまいません。
 | `setup` / `doctor` / `whoami` | 最初の設定／点検（リポジトリの部品・設定ファイルも）／自分の役割 |
 | `check` | プルリクエストを出す前の確認（リーダーが `setup --check "コマンド"` で決めたもの）を実行する |
 | `env list` / `env example` / `env init` / `env handout` | 設定ファイル（`.env` など）の項目の仕分け（共有・パソコンごと・秘密）／見本を作る／見本から自分の設定ファイルを作る／秘密の値を渡す文を作る。値は画面に出さない |
-| `mail [on\|off]` | GitHub からのメール。既定の off では、キットが書き込んだあとに自分の購読を外して減らす。on で受け取る |
+| `mail [on\|off\|stop]` | GitHub からのメール。既定の off では、キットが書き込んだあとに自分の購読を外して減らす。on で受け取る。stop でこのリポジトリのメールをすべて止める（GitHub の「Ignore」） |
 | `setup --auto-merge adopted\|off [--auto-merge-check "コマンド"]` | （リーダー）採用したカードのプルリクエストを、自動でマージするかどうか |
 
 ---
@@ -205,7 +205,7 @@ kyoudou コマンドの動きの確かめ（偽の gh を使うもの）は、�
 ## 必要なもの
 
 - **Git**（Windows は [Git for Windows](https://git-scm.com/download/win)。Git Bash が入ります）
-- **GitHub CLI（gh）**: [cli.github.com](https://cli.github.com/)。各自が `gh auth login -s notifications` でログインします（`-s notifications` は、キットが GitHub からのメールを減らすための権限）。
+- **GitHub CLI（gh）**: [cli.github.com](https://cli.github.com/)。各自が `gh auth login -s notifications` でログインします（`-s notifications` は、キットが GitHub からのメールを減らすための権限）。入れ方とログインのしかたは、[メンバー向けの手引きの「Git と GitHub CLI（gh）の入れ方」](docs/guide-member.md#git-と-github-cligh-の入れ方) にあります。
 - GitHub のアカウント（メンバー全員）と、プロジェクトのリポジトリ
 
 ---
