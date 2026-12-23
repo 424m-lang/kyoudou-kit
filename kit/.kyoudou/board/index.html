@@ -749,10 +749,15 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
 .help-body ul.qa{list-style:none;padding-left:0}
 .help-body ul.qa{margin-bottom:4px}
 .help-body ul.qa li{margin:0 0 6px;line-height:1.6}
-.fctabs{gap:4px}
-.fctabs button{display:inline-flex;align-items:center;gap:5px;border:1px solid transparent;background:none;padding:3px 8px;border-radius:8px;font:inherit;color:inherit;cursor:pointer}
-.fctabs button:hover{background:var(--sunk)}
-.fctabs button[aria-selected=true]{background:var(--p50);border-color:var(--p50);color:var(--pt)}
+/* 押して切り替えられると分かるように、枠のあるボタンの形にし、選んでいるものは塗る。続きは「次へ」でも進める */
+.fcbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:2px 0 4px}
+.fcbar .fcnext{margin-left:auto}
+.fcbar .fcnext:disabled{visibility:hidden}
+.fctabs{gap:6px;margin:0}
+.fctabs button{display:inline-flex;align-items:center;gap:6px;min-height:32px;border:1.5px solid var(--line2);background:var(--panel);padding:3px 12px 3px 8px;border-radius:999px;font:inherit;color:var(--ink);cursor:pointer;box-shadow:0 1px 2px rgb(0 0 0/.08)}
+.fctabs button:hover{border-color:var(--pt);color:var(--pt);background:var(--p50)}
+.fctabs button[aria-selected=true]{background:var(--p);border-color:var(--p);color:#fff;box-shadow:none}
+.fctabs button[aria-selected=true] .sbn{background:#fff;border-color:#fff;color:#5b2d8e}
 .figs.one{display:block;margin:6px 0 2px}
 .figs.one>.shot{display:none}
 .figs.one>.shot.on{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 22px;align-items:start}
@@ -1972,9 +1977,9 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
   function figCar(o) {
     var names = ['フォルダをつくる', 'フォルダを開く', 'フォルダを信頼する', o.title || '作業をする'];
     var figs = [figFolder(o), figOpen(o), figTrust(o), figWork(o)];
-    return '<div class="figcar"><div class="srow fctabs" role="tablist" aria-label="画面の例">' + names.map(function (x, i) {
+    return '<div class="figcar"><div class="fcbar"><div class="srow fctabs" role="tablist" aria-label="画面の例">' + names.map(function (x, i) {
       return '<button type="button" role="tab" data-fig="' + i + '" aria-selected="' + (i === 0) + '">' + sbn(i + 1) + esc(x) + '</button>';
-    }).join('<i>→</i>') + '</div><div class="figs one">' + figs.map(function (f, i) {
+    }).join('<i>→</i>') + '</div><button type="button" class="btn sec sm fcnext" data-fignext="1">次へ' + ic('right') + '</button></div><div class="figs one">' + figs.map(function (f, i) {
       return i ? f : f.replace('<figure class="shot">', '<figure class="shot on">');
     }).join('') + '</div></div>';
   }
@@ -4090,10 +4095,15 @@ table.terms td:nth-child(2){font-family:var(--mono);font-size:12.5px;color:var(-
       var hb = t.closest('[data-help]');
       if (hb) { ev.preventDefault(); openHelp(hb.dataset.help); return; }
       // 画面の例の番号: その例だけを見せる
+      var fnx = t.closest('[data-fignext]');
+      if (fnx) { var fcur = fnx.closest('.figcar').querySelector('[data-fig][aria-selected="true"]'), fto = fcur && fnx.closest('.figcar').querySelector('[data-fig="' + (+fcur.dataset.fig + 1) + '"]'); if (fto) fto.click(); return; }
       var fg = t.closest('[data-fig]'), car = fg && fg.closest('.figcar');
       if (car) {
         Array.prototype.forEach.call(car.querySelectorAll('[data-fig]'), function (b) { b.setAttribute('aria-selected', String(b === fg)); });
         Array.prototype.forEach.call(car.querySelectorAll('.figs.one>.shot'), function (f, i) { f.classList.toggle('on', i === +fg.dataset.fig); });
+        var fnb = car.querySelector('.fcnext'), flast = !car.querySelector('[data-fig="' + (+fg.dataset.fig + 1) + '"]');
+        if (flast && document.activeElement === fnb) fg.focus();
+        fnb.disabled = flast;
         return;
       }
       // 手順の画面の「画面の例を見る」「手順に戻る」
